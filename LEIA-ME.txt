@@ -1,0 +1,53 @@
+THE BIG DAY — MEGA FORMS 2026 | versão 1.0 local
+=================================================
+
+COMO ABRIR
+1. Extraia todos os arquivos do ZIP para uma pasta.
+2. Abra index.html no Chrome, Edge ou Firefox atualizado.
+3. Se o navegador restringir o localStorage em arquivos locais, abra um terminal na pasta e execute:
+   python -m http.server 8000
+   Depois acesse http://localhost:8000
+4. Para publicar como site estático, envie a pasta inteira (por exemplo, GitHub Pages).
+
+CONFIGURAÇÃO
+- js/participants.js: troque os 14 participantes fictícios por nomes reais e fotos opcionais.
+  Exemplo: {id:'p-01', name:'Nome', photo:'assets/foto.jpg'}
+  Use IDs únicos, estáveis, e pelo menos 8 participantes (7 outros para os cargos).
+- js/questions.js: contém as 70 perguntas e sua ordem. Para substituir uma pergunta pessoal,
+  edite title, category e private, mantendo o ID. Para desativar, use enabled:false.
+  Desativar reduz a contagem e altera a posição numérica dos blocos; prefira substituir para manter 70.
+  As previsões exigem ao menos 12 perguntas normais habilitadas.
+- js/powers.js: regras e pontuações centralizadas.
+- js/special-modes.js: sorteios, cargos e validação dos modos especiais.
+- assets/: coloque as fotos dos participantes aqui.
+
+PARTICIPANTES
+- Comece, escolha identidade e complete o tutorial.
+- A sessão salva automaticamente neste navegador. Continuar restaura as escolhas.
+- Uma sessão por navegador/perfil/origem. Iniciar uma nova substitui a anterior ao confirmar o início.
+- Na conclusão, exporte o JSON e envie privadamente ao organizador.
+- Exportar progresso também existe, mas a área de resultados aceita somente formulários finalizados.
+
+RESULTADOS
+- Abra admin.html ou o link na tela inicial. Importe vários JSONs finalizados de uma vez.
+- Arquivos duplicados pela mesma identidade são ignorados (primeiro válido prevalece).
+- Os dados fictícios são apenas demonstração. A importação real substitui a demonstração.
+- As categorias normais têm desempate por primeiros lugares; persistindo, empate oficial.
+- Previsões valem um ponto por acerto, considerando todos os vencedores oficiais.
+- Sem votos válidos, nenhuma previsão daquela categoria pontua.
+- Normalização: normais = média dos pontos divididos pelo máximo da regra aplicada,
+  considerando zero se elegível e não escolhido; tiers = média de pontos/máximo absoluto,
+  excluindo abstenções. Resultados positivos, negativos e neutros não são somados como qualidade pessoal.
+- Comparação sem poderes: pontuação padrão sobre as mesmas escolhas (posições extras zero;
+  S+/F viram S/D; Ego preserva a escolha observada). Não prevê votos contrafactuais.
+
+LIMITAÇÕES DA VERSÃO LOCAL
+- Não há servidor, login, autenticação, proteção real da área administrativa, sincronização,
+  recuperação de sessões em outros dispositivos nem proteção contra edição manual do localStorage/JSON.
+- A persistência evita rerolls gratuitos por atualização normal, não adulteração deliberada.
+- A página administrativa exibe rótulos e cargos agregados, mas os arquivos individuais
+  contêm votos e identidade. Restrinja o acesso, não publique os arquivos e evite exposição pessoal.
+- Perguntas pessoais estão configuráveis e as íntimas permitem abstenção. A classificação
+  de orientação sexual do texto original não é um fato ou defeito; recomendamos substituí-la.
+- As premiações futuras estão cadastradas; somente O Vidente tem cálculo definido.
+- Use a mesma configuração de participantes/perguntas em todos os dispositivos e na apuração.

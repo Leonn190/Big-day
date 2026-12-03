@@ -2,10 +2,12 @@
 // Importar em um script type="module" ou via import('./js/firebase.js').
 // Exemplo: await enviarVotos(estado.identity, estado);
 // Exemplo: const votos = await consultarVotos();
-// Publique firestore.rules: somente administrador lê, participantes criam uma vez.
-// A identidade escolhida no frontend não autentica o participante.
+// Publique firestore.rules e configure os códigos privados e a autenticação anônima.
+// As regras vinculam cada sessão ao participante autenticado pelo código.
 import { initializeApp, getApp, getApps } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getFirestore, collection, doc, setDoc, getDocsFromServer, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, getDocFromServer, getDocsFromServer, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+import { getAuth, signInAnonymously, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyAX0oQNOMBsO69sO9f_7Qkdt0DQ4ByM238',
@@ -19,6 +21,21 @@ export const firebaseConfig = {
 export const app = getApps().some(item => item.name === 'bigday') ? getApp('bigday') : initializeApp(firebaseConfig, 'bigday');
 export const db = getFirestore(app);
 export const votos = collection(db, 'votos');
+const auth=getAuth(app);
+export async function acessarCodigo(code){
+  if(!/^\d{6}$/.test(code))throw new Error('Digite os seis números do código.');
+  await auth.authStateReady();
+  if(auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth);
+  const user=auth.currentUser || (await signInAnonymously(auth)).user;
+  const lookup=await getDocFromServer(doc(db,'accessCodes',code));
+  const identity=lookup.data()?.identity;
+  if(!lookup.exists()||!window.PARTICIPANTS.some(p=>p.id===identity))throw new Error('Código inválido.');
+  await setDoc(doc(db,'accessSessions',user.uid),{code,identity});
+  return identity;
+}
+export async function sairCodigo(){await auth.authStateReady();if(auth.currentUser)await signOut(auth);}
+export async function consultarMeuVoto(identity){const snap=await getDocFromServer(doc(votos,identity));return snap.exists()?snap.data():null;}
+
 
 export async function enviarVotos(participanteId, estado) {
   if (typeof participanteId !== 'string' || !/^[a-z0-9_-]+$/i.test(participanteId)) {

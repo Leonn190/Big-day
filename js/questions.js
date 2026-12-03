@@ -57,6 +57,13 @@ window.QUESTIONS = [
     "private": false
   },
   {
+    "id": "n-p03",
+    "type": "normal",
+    "category": "positive",
+    "title": "Quem mais busca unir o grupo?",
+    "private": false
+  },
+  {
     "id": "t-02",
     "type": "tier",
     "title": "Confiabilidade",
@@ -69,20 +76,6 @@ window.QUESTIONS = [
       "D": "Jamais confiaria.",
       "F": "Trairia por um salgado."
     }
-  },
-  {
-    "id": "n-p03",
-    "type": "normal",
-    "category": "positive",
-    "title": "Quem mais busca unir o grupo?",
-    "private": false
-  },
-  {
-    "id": "s-investment",
-    "type": "special",
-    "mode": "investment",
-    "title": "Investimento",
-    "subtitle": "Quem terá mais sucesso no futuro?"
   },
   {
     "id": "n-n04",
@@ -106,18 +99,11 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-03",
-    "type": "tier",
-    "title": "Humor",
-    "labels": {
-      "S+": "Patrimônio humorístico da humanidade.",
-      "S": "Comédia pura.",
-      "A": "Engraçado.",
-      "B": "Normal.",
-      "C": "Sem graça.",
-      "D": "Inimigo do humor.",
-      "F": "Faz a call ficar em silêncio."
-    }
+    "id": "s-investment",
+    "type": "special",
+    "mode": "investment",
+    "title": "Investimento",
+    "subtitle": "Quem terá mais sucesso no futuro?"
   },
   {
     "id": "n-p05",
@@ -141,20 +127,6 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-04",
-    "type": "tier",
-    "title": "Beleza",
-    "labels": {
-      "S+": "Obra de arte.",
-      "S": "Muito bonito.",
-      "A": "Bonito.",
-      "B": "Mediano.",
-      "C": "Feio.",
-      "D": "Muito feio.",
-      "F": "Até o filtro desistiu."
-    }
-  },
-  {
     "id": "n-n07",
     "type": "normal",
     "category": "negative",
@@ -162,11 +134,18 @@ window.QUESTIONS = [
     "private": true
   },
   {
-    "id": "s-family",
-    "type": "special",
-    "mode": "family",
-    "title": "Monte sua família",
-    "subtitle": "Escolha 2 pais, 2 irmãos, 2 filhos e 1 tio fracassado."
+    "id": "t-03",
+    "type": "tier",
+    "title": "Humor",
+    "labels": {
+      "S+": "Patrimônio humorístico da humanidade.",
+      "S": "Comédia pura.",
+      "A": "Engraçado.",
+      "B": "Normal.",
+      "C": "Sem graça.",
+      "D": "Inimigo do humor.",
+      "F": "Faz a call ficar em silêncio."
+    }
   },
   {
     "id": "n-p07",
@@ -190,17 +169,17 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-05",
+    "id": "t-04",
     "type": "tier",
-    "title": "Qualidade do cabelo",
+    "title": "Beleza",
     "labels": {
-      "S+": "Patrimônio capilar.",
-      "S": "Impecável.",
+      "S+": "Obra de arte.",
+      "S": "Muito bonito.",
       "A": "Bonito.",
-      "B": "Normal.",
-      "C": "Ruim.",
-      "D": "Desastre capilar.",
-      "F": "Já perdeu a guerra."
+      "B": "Mediano.",
+      "C": "Feio.",
+      "D": "Muito feio.",
+      "F": "Até o filtro desistiu."
     }
   },
   {
@@ -225,18 +204,11 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-06",
-    "type": "tier",
-    "title": "Habilidade nos jogos",
-    "labels": {
-      "S+": "Carrega qualquer time.",
-      "S": "Pro player.",
-      "A": "Muito bom.",
-      "B": "Mediano.",
-      "C": "Ruim.",
-      "D": "Bot.",
-      "F": "Pior que jogar a menos."
-    }
+    "id": "s-family",
+    "type": "special",
+    "mode": "family",
+    "title": "Monte sua família",
+    "subtitle": "Escolha 2 pais, 2 irmãos, 2 filhos e 1 tio fracassado."
   },
   {
     "id": "n-p09",
@@ -244,13 +216,6 @@ window.QUESTIONS = [
     "category": "positive",
     "title": "Melhor desempenho como presidente do país.",
     "private": false
-  },
-  {
-    "id": "s-government",
-    "type": "special",
-    "mode": "government",
-    "title": "Monte seu governo",
-    "subtitle": "Você é o presidente. Monte seu gabinete."
   },
   {
     "id": "n-n11",
@@ -274,17 +239,17 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-07",
+    "id": "t-05",
     "type": "tier",
-    "title": "Temperamento",
+    "title": "Qualidade do cabelo",
     "labels": {
-      "S+": "Paz espiritual absoluta.",
-      "S": "Monge.",
-      "A": "Tranquilo.",
-      "B": "Equilibrado.",
-      "C": "Estressado.",
-      "D": "Bomba-relógio.",
-      "F": "Surta com a própria sombra."
+      "S+": "Patrimônio capilar.",
+      "S": "Impecável.",
+      "A": "Bonito.",
+      "B": "Normal.",
+      "C": "Ruim.",
+      "D": "Desastre capilar.",
+      "F": "Já perdeu a guerra."
     }
   },
   {
@@ -293,6 +258,34 @@ window.QUESTIONS = [
     "category": "positive",
     "title": "Mais estiloso.",
     "private": false
+  },
+  {
+    "id": "n-p22",
+    "type": "normal",
+    "category": "positive",
+    "title": "Mais calmo.",
+    "private": false
+  },
+  {
+    "id": "n-n25",
+    "type": "normal",
+    "category": "negative",
+    "title": "Mais irritado.",
+    "private": false
+  },
+  {
+    "id": "t-06",
+    "type": "tier",
+    "title": "Habilidade nos jogos",
+    "labels": {
+      "S+": "Carrega qualquer time.",
+      "S": "Pro player.",
+      "A": "Muito bom.",
+      "B": "Mediano.",
+      "C": "Ruim.",
+      "D": "Bot.",
+      "F": "Pior que jogar a menos."
+    }
   },
   {
     "id": "n-n13",
@@ -323,11 +316,18 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "s-perfect",
-    "type": "special",
-    "mode": "perfect",
-    "title": "Pessoa perfeita",
-    "subtitle": "Dez sorteios. Dez características. Nenhum retorno."
+    "id": "t-08",
+    "type": "tier",
+    "title": "Humildade",
+    "labels": {
+      "S+": "Humildade em pessoa.",
+      "S": "Muito humilde.",
+      "A": "Humilde.",
+      "B": "Normal.",
+      "C": "Se acha.",
+      "D": "Ego infinito.",
+      "F": "Síndrome de protagonista."
+    }
   },
   {
     "id": "n-n15",
@@ -351,17 +351,17 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-08",
+    "id": "t-09",
     "type": "tier",
-    "title": "Humildade",
+    "title": "Força física",
     "labels": {
-      "S+": "Humildade em pessoa.",
-      "S": "Muito humilde.",
-      "A": "Humilde.",
-      "B": "Normal.",
-      "C": "Se acha.",
-      "D": "Ego infinito.",
-      "F": "Síndrome de protagonista."
+      "S+": "Boss final.",
+      "S": "Monstro.",
+      "A": "Forte.",
+      "B": "Mediano.",
+      "C": "Fraco.",
+      "D": "Frango.",
+      "F": "Perde para uma sacola."
     }
   },
   {
@@ -386,17 +386,17 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-09",
+    "id": "t-10",
     "type": "tier",
-    "title": "Força física",
+    "title": "Como seria morar junto com essa pessoa?",
     "labels": {
-      "S+": "Boss final.",
-      "S": "Monstro.",
-      "A": "Forte.",
-      "B": "Mediano.",
-      "C": "Fraco.",
-      "D": "Frango.",
-      "F": "Perde para uma sacola."
+      "S+": "Moraria junto para sempre.",
+      "S": "Moraria junto por anos.",
+      "A": "Seria uma boa experiência.",
+      "B": "Suportaria alguns meses.",
+      "C": "Não aguentaria uma semana.",
+      "D": "Jamais moraria junto.",
+      "F": "Preferiria morar na rua."
     }
   },
   {
@@ -405,13 +405,6 @@ window.QUESTIONS = [
     "category": "negative",
     "title": "Mais bafo ou fedido.",
     "private": true
-  },
-  {
-    "id": "s-company",
-    "type": "special",
-    "mode": "company",
-    "title": "Monte sua empresa",
-    "subtitle": "Você é o proprietário. Escolha seu time."
   },
   {
     "id": "n-p16",
@@ -435,17 +428,17 @@ window.QUESTIONS = [
     "private": false
   },
   {
-    "id": "t-10",
+    "id": "t-11",
     "type": "tier",
-    "title": "Como seria morar junto com essa pessoa?",
+    "title": "Sobrevivência em um apocalipse zumbi",
     "labels": {
-      "S+": "Moraria junto para sempre.",
-      "S": "Moraria junto por anos.",
-      "A": "Seria uma boa experiência.",
-      "B": "Suportaria alguns meses.",
-      "C": "Não aguentaria uma semana.",
-      "D": "Jamais moraria junto.",
-      "F": "Preferiria morar na rua."
+      "S+": "Reconstruiria a civilização.",
+      "S": "Sobreviveria até o fim.",
+      "A": "Sobreviveria por anos.",
+      "B": "Sobreviveria por meses.",
+      "C": "Morreria na primeira semana.",
+      "D": "Morreria no primeiro dia.",
+      "F": "Paciente zero."
     }
   },
   {
@@ -470,18 +463,11 @@ window.QUESTIONS = [
     "private": true
   },
   {
-    "id": "t-11",
-    "type": "tier",
-    "title": "Sobrevivência em um apocalipse zumbi",
-    "labels": {
-      "S+": "Reconstruiria a civilização.",
-      "S": "Sobreviveria até o fim.",
-      "A": "Sobreviveria por anos.",
-      "B": "Sobreviveria por meses.",
-      "C": "Morreria na primeira semana.",
-      "D": "Morreria no primeiro dia.",
-      "F": "Paciente zero."
-    }
+    "id": "s-labels",
+    "type": "special",
+    "mode": "labels",
+    "title": "Tabela de xingamentos",
+    "subtitle": "Associe rótulos. Você pode deixar espaços em branco."
   },
   {
     "id": "n-p19",
@@ -489,13 +475,6 @@ window.QUESTIONS = [
     "category": "positive",
     "title": "Quem você escolheria para abrir uma empresa?",
     "private": false
-  },
-  {
-    "id": "s-labels",
-    "type": "special",
-    "mode": "labels",
-    "title": "Tabela de xingamentos",
-    "subtitle": "Associe rótulos. Você pode deixar espaços em branco."
   },
   {
     "id": "n-n22",
@@ -566,13 +545,6 @@ window.QUESTIONS = [
       "D": "Proibido de chegar perto da JBL.",
       "F": "Crime contra a música."
     }
-  },
-  {
-    "id": "n-u05",
-    "type": "normal",
-    "category": "neutral",
-    "title": "Mais chances de se casar primeiro.",
-    "private": false
   },
   {
     "id": "s-predictions",

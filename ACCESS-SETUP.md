@@ -1,9 +1,5 @@
 # Acesso do Big Day (2026)
 
-1. No Firebase Authentication, habilite o provedor Anônimo.
-2. No Firestore, crie a coleção `accessCodes`. Cada documento tem ID igual ao código pessoal de seis dígitos e um campo string `identity` (ID em js/participants.js). Distribua os códigos privadamente; não os coloque no GitHub.
-3. Publique o conteúdo de `firestore.rules` no console. O commit do GitHub não publica regras no Firebase.
-4. O acesso cria uma sessão técnica por usuário anônimo; o progresso do formulário fica em localStorage, separado por participante. Somente o envio final grava em votos. O envio é único por participante.
-5. A apresentação real exige Leon e os 12 formulários válidos do conjunto atual. Simulações não gravam votos. Formulários antigos de 70 perguntas não são válidos no conjunto atual; verifique se existem antes de abrir a votação.
+Os códigos fixos ficam em `js/participants.js`. O código do Leon é `191919` e libera o painel administrativo. Não há Firebase Authentication, coleção de códigos ou sessões no Firestore. O código e o progresso ficam no navegador; somente o envio final usa a coleção `votos`. O painel consulta essa coleção para verificar os 12 formulários válidos. A simulação é local.
 
-Os códigos de seis dígitos são uma barreira simples, não uma autenticação forte: a leitura por ID permite tentativas de adivinhação. Para exposição pública com dados sensíveis, use autenticação individual robusta ou backend com limitação de tentativas.
+O site utiliza a configuração Firebase existente. As regras versionadas neste repositório permitem leitura sem autenticação e criação de um documento válido por integrante. Se as regras publicadas já permitem a leitura e a gravação de votos, nenhuma configuração adicional é necessária. Um commit não altera automaticamente as regras publicadas no console.

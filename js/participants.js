@@ -12,3 +12,19 @@ window.PARTICIPANTS = [
   { id: 'joao',    name: 'João',    photo: 'assets/participants/joao.webp', color: '#d7a377' },
   { id: 'alleka',  name: 'Alleka',  photo: 'assets/participants/alleka.webp', color: '#ef76e7' }
 ];
+
+window.ACCESS_CODES = Object.freeze({
+  "191919": "leon",
+  "214647": "ferraz",
+  "293712": "pg",
+  "357666": "ph",
+  "461132": "batalha",
+  "522646": "alleka",
+  "633440": "joao",
+  "684205": "vasques",
+  "758997": "guedes",
+  "927352": "felps",
+  "955726": "paulo",
+  "962905": "ramos"
+});
+window.participantFromCode = code => /^[0-9]{6}$/.test(code) ? ACCESS_CODES[code] || null : null;

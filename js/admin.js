@@ -1,5 +1,5 @@
 
-import {acessarCodigo,consultarVotos} from './firebase.js';
+const consultarVotos=async()=> (await import('./firebase.js')).consultarVotos();
 const root=document.querySelector('#admin'),{E,avatar,table,pct,money,number}=Presentation,Q=Results.qs();
 let authorized=false,real=[],sim=[],source='sim',page='home',by='question',selected=Q[0].id,selectedPerson=PARTICIPANTS[0].id,notice='Valide o código do Leon no formulário para acessar o painel.',loaded=false,busy=false,stopPresentation=null,session=0,demoAccess=false;
 const forms=()=>source==='real'&&authorized?real:sim;
@@ -21,6 +21,6 @@ function exitPresentation(){stopPresentation=null;page='home';render()}
 
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||stopPresentation)return;switch(b.dataset.act){case 'logout':location.href='index.html';break;case 'real':await load();break;case 'sim':source='sim';render();break;case 'generate':sim=Simulation.generate();source='sim';notice=sim.every(Results.check)?'Nova simulação: '+sim.length+' formulários válidos. Nenhuma gravação no Firebase.':'Erro: simulação inválida.';render();break;case 'raw':page='raw';render();break;case 'by-question':by='question';render();break;case 'by-person':by='person';render();break;case 'present-real':case 'present-sim':{if(!authorized)return;const isSim=b.dataset.act==='present-sim';if(!isSim){await load();if(!loaded||!PARTICIPANTS.every(p=>real.some(x=>x.identity===p.id)))return;}else if(!sim.length)sim=Simulation.generate();source=isSim?'sim':'real';const r=Results.compute(forms(),{publicView:true});if(r.forms.length!==PARTICIPANTS.length)return;root.className='bd-present';stopPresentation=Presentation.start(root,r,Awards.compute(r),exitPresentation,isSim);break}}});
 root.addEventListener('change',e=>{if(stopPresentation)return;if(e.target.id==='question'){selected=e.target.value;render()}if(e.target.id==='person'){selectedPerson=e.target.value;render()}});
-async function init(){try{const code=Store.code();if(!code)return;const id=await acessarCodigo(code);if(id!=='leon'){notice='Apenas Leon pode acessar a administração.';return}authorized=true;sim=Simulation.generate();await load()}catch(e){notice='Não foi possível validar o acesso administrativo: '+e.message}finally{render()}}
+async function init(){if(participantFromCode(Store.code())!=='leon'){notice='Apenas Leon pode acessar a administração.';render();return}authorized=true;sim=Simulation.generate();render();await load()}
 login();
 init();

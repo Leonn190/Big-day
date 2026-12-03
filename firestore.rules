@@ -1,32 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function signedIn() { return request.auth != null; }
-  function session() { return get(/databases/$(database)/documents/accessSessions/$(request.auth.uid)).data; }
   function participant(id) { return id in ['ramos','ferraz','vasques','guedes','paulo','ph','pg','leon','felps','batalha','joao','alleka']; }
-  function validSession() {
-   return signedIn() && session().identity == get(/databases/$(database)/documents/accessCodes/$(session().code)).data.identity;
-  }
-  function admin() { return validSession() && session().identity == 'leon'; }
-  match /accessCodes/{code} {
-   allow get: if signedIn() && code.matches('^[0-9]{6}$');
-   allow list, write: if false;
-  }
-  match /accessSessions/{uid} {
-   allow get: if signedIn() && request.auth.uid == uid;
-   allow create, update: if signedIn() && request.auth.uid == uid
-     && request.resource.data.keys().hasOnly(['code','identity'])
-     && request.resource.data.keys().hasAll(['code','identity'])
-     && request.resource.data.code is string
-     && request.resource.data.code.matches('^[0-9]{6}$')
-     && participant(request.resource.data.identity)
-     && get(/databases/$(database)/documents/accessCodes/$(request.resource.data.code)).data.identity == request.resource.data.identity;
-   allow list, delete: if false;
-  }
   match /votos/{participantId} {
-   allow get: if validSession() && (admin() || session().identity == participantId);
-   allow list: if admin();
-   allow create: if validSession() && session().identity == participantId && participant(participantId)
+   allow read: if true;
+   allow create: if participant(participantId)
      && request.resource.data.keys().hasOnly(['identity','schemaVersion','answers','submittedAt'])
      && request.resource.data.keys().hasAll(['identity','schemaVersion','answers','submittedAt'])
      && request.resource.data.identity == participantId

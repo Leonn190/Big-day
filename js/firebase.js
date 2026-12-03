@@ -2,8 +2,8 @@
 // Importar em um script type="module" ou via import('./js/firebase.js').
 // Exemplo: await enviarVotos(estado.identity, estado);
 // Exemplo: const votos = await consultarVotos();
-// As regras publicadas permitem leitura e criação, mas não atualização/exclusão.
-// Os códigos dos participantes no frontend não são autenticação; os dados são públicos.
+// Publique firestore.rules: somente administrador lê, participantes criam uma vez.
+// A identidade escolhida no frontend não autentica o participante.
 import { initializeApp, getApp, getApps } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getFirestore, collection, doc, setDoc, getDocsFromServer, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
@@ -32,7 +32,7 @@ export async function enviarVotos(participanteId, estado) {
   const dados = JSON.parse(JSON.stringify({
     identity: participanteId,
     schemaVersion: estado.schemaVersion ?? 1,
-    answers: estado.answers
+    answers: Object.fromEntries(Object.entries(estado.answers).map(([id,a])=>[id,a.power==='pass'?{power:'pass'}:a.abstain?{abstain:true}:a]))
   }));
   await setDoc(doc(votos, participanteId), {
     ...dados,

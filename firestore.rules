@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && request.auth.token.admin == true; }
+  match /votos/{participantId} {
+   allow read: if admin();
+   allow create: if participantId in ['ramos','ferraz','vasques','guedes','paulo','ph','pg','leon','felps','batalha','joao','alleka']
+     && request.resource.data.keys().hasOnly(['identity','schemaVersion','answers','submittedAt'])
+     && request.resource.data.keys().hasAll(['identity','schemaVersion','answers','submittedAt'])
+     && request.resource.data.identity == participantId
+     && request.resource.data.schemaVersion == 1
+     && request.resource.data.answers is map
+     && request.resource.data.answers.size() == 70
+     && request.resource.data.submittedAt == request.time;
+   allow update, delete: if false;
+  }
+ }
+}

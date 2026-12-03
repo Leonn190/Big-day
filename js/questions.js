@@ -166,7 +166,7 @@ window.QUESTIONS = [
     "type": "special",
     "mode": "family",
     "title": "Monte sua família",
-    "subtitle": "Escolha sete pessoas para sua família fictícia."
+    "subtitle": "Escolha 2 pais, 2 irmãos, 2 filhos e 1 tio fracassado."
   },
   {
     "id": "n-p07",

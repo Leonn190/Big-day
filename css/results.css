@@ -111,3 +111,70 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
 .bd-tier-item{transform-origin:top left}
 .bd-pie{position:relative}.bd-pie-tip{position:absolute;z-index:10;pointer-events:none;opacity:0;transform:translate(-50%,-100%);max-width:85%;width:max-content;padding:8px 12px;background:#1b0c13;border:1px solid #ffffff38;border-radius:8px;box-shadow:0 5px 24px #0009;transition:opacity .1s}.bd-pie-tip.active{opacity:1}
 .bd-roles.family{column-gap:18px;row-gap:12px}.bd-roles.family .bd-role{position:relative}.bd-roles.family .bd-role:nth-child(-n+6)::after{content:'';position:absolute;height:12px;width:1px;background:#d49b6555;bottom:-13px;left:50%}.bd-roles.family .bd-role:nth-child(5)::after,.bd-roles.family .bd-role:nth-child(6)::after{display:none}
+
+/* Full result slides and paired role reveals */
+.bd-stage .bd-slide:has(.bd-detail-screen),.bd-stage .bd-slide:has(.bd-role-pairs),.bd-stage .bd-slide:has(.bd-live-tier){overflow:hidden}
+.bd-detail-screen{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2.3vw}
+.bd-pie-side{align-items:stretch;justify-content:center;gap:1vh}
+.bd-chart{display:flex;flex:1;min-height:0;align-items:stretch;justify-content:center}
+.bd-chart .bd-pie{width:100%;min-height:0}
+.bd-chart .bd-pie svg{width:min(100%,51vh);max-height:calc(100% - 48px);min-height:0;flex:1}
+.bd-pie-label{font-size:9px;font-weight:800;fill:#fff;stroke:#1b0c13;stroke-width:2px;paint-order:stroke fill;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.bd-pie-tip{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;max-width:none;padding:8px 12px}
+.bd-pie-tip img{width:42px;height:42px;object-fit:cover;border-radius:8px}
+.bd-pie-tip>div{display:flex;flex-direction:column;gap:4px}.bd-pie-tip strong{color:#fff}.bd-pie-tip small{color:#e5bdc3;font-size:.9em}
+.bd-filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.bd-filters button{font:inherit;font-size:.8em;font-weight:700;color:#efd6da;background:#251017;border:1px solid #85404f;border-radius:8px;padding:8px 12px;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.bd-filters button:hover{background:#57202b}.bd-filters button[aria-pressed=true]{background:#9c253a;border-color:#f16b80;color:#fff;box-shadow:0 0 12px #dc385140}
+.bd-power-notices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 7px;flex-shrink:0}
+.bd-power-notices span{font-size:.69em;color:#e5b9c1;border:1px solid #fff2;background:#ffffff08;border-radius:6px;padding:4px 7px}
+.bd-ranking-panel{max-height:100%;overflow:visible;box-sizing:border-box;padding:.8vh .9vw}
+.bd-ranking-panel .bd-table{table-layout:auto;font-size:clamp(10px,1.05vw,17px)}
+.bd-ranking-panel .bd-table th{font-size:.84em;line-height:1.15}
+.bd-ranking-panel .bd-table td,.bd-ranking-panel .bd-table th{padding:clamp(2px,.44vh,6px) 5px}
+.bd-ranking-panel .bd-table td:nth-child(n+3),.bd-ranking-panel .bd-table th:nth-child(n+3){text-align:center}
+.bd-ranking-panel .bd-person img{width:clamp(22px,3.9vh,42px)}
+.bd-ranked-person{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.bd-ranked-person>i{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:var(--person);box-shadow:0 0 7px color-mix(in srgb,var(--person),transparent 65%)}
+.bd-official{background:#f5ce780d;color:var(--bd-gold);font-size:1.13em}
+.bd-live-tier .bd-tiers{grid-template-rows:repeat(6,minmax(0,1fr))}
+.bd-live-tier .bd-tier-item{z-index:3}
+.bd-role-pairs .bd-role{min-height:0;padding:.7vh .55vw;gap:.5vh}
+.bd-role-pairs .bd-role-people{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px;width:100%}
+.bd-role-pairs .bd-role-slot{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px;min-width:0;min-height:0}
+.bd-role-pairs .bd-role-slot>span{font-size:.68em;font-weight:800;color:#c6d1e2}
+.bd-role-pairs .place-1>span{color:var(--bd-gold)}
+.bd-role-pairs .bd-role-slot .bd-person img,.bd-role-pairs .bd-role-slot .bd-silhouette{width:clamp(26px,6vh,68px);box-sizing:border-box}
+.bd-role-pairs .place-2 .bd-person img,.bd-role-pairs .place-2 .bd-silhouette{width:clamp(22px,4.6vh,52px)}
+.bd-role-pairs .place-1 .bd-person img{box-shadow:0 0 15px #f5ce7840}
+.bd-role-pairs .bd-role-slot .bd-person,.bd-role-pairs .bd-role-slot .bd-silhouette{height:clamp(41px,8.2vh,90px);justify-content:center}
+.bd-role-pairs .place-2 .bd-person,.bd-role-pairs .place-2 .bd-silhouette{height:clamp(35px,6.7vh,74px)}
+.bd-role-pairs .bd-role-slot .bd-silhouette{display:grid;place-items:center}
+.bd-role-pairs .bd-role-slot .bd-person b{font-size:.75em}
+.bd-role-pairs .bd-role-slot small{min-height:1.2em}
+.bd-roles.company.bd-role-pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bd-roles.company.bd-role-pairs .bd-role:first-child{grid-column:auto}
+.bd-roles.family.bd-role-pairs{gap:7px 18px;width:min(78vw,850px)}
+.bd-roles.family.bd-role-pairs .bd-role:nth-child(-n+6)::after{height:7px;bottom:-8px}
+@media(max-height:680px){
+ .bd-ranking-panel .bd-person img{width:clamp(17px,3.6vh,30px)}
+ .bd-ranking-panel .bd-table td,.bd-ranking-panel .bd-table th{padding:2px 4px}
+ .bd-role-pairs .bd-role-slot .bd-person img,.bd-role-pairs .bd-role-slot .bd-silhouette{width:clamp(22px,5vh,48px)}
+ .bd-role-pairs .place-2 .bd-person img,.bd-role-pairs .place-2 .bd-silhouette{width:clamp(18px,4vh,40px)}
+ .bd-role-pairs .bd-role-slot .bd-person,.bd-role-pairs .bd-role-slot .bd-silhouette{height:7vh}
+ .bd-role-pairs .place-2 .bd-person,.bd-role-pairs .place-2 .bd-silhouette{height:6vh}
+ .bd-role-pairs .bd-role h3{font-size:.85em}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .bd-detail-screen{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:4px;overflow:hidden}
+ .bd-pie-side{min-height:0;gap:3px}
+ .bd-chart .bd-pie svg{max-height:none;width:min(100%,26vh)}
+ .bd-chart .bd-pie h2,.bd-ranking-panel h2{font-size:1em;margin:0}
+ .bd-ranking-panel .bd-table td,.bd-ranking-panel .bd-table th{padding:1px 3px}
+ .bd-ranking-panel .bd-person img{width:clamp(16px,2.5vh,25px)}
+ .bd-ranking-panel .bd-table{font-size:10px}
+ .bd-ranked-person{gap:4px}.bd-ranked-person>i{width:8px;height:8px;flex-basis:8px}
+ .bd-filters button{padding:4px 7px}.bd-power-notices span{padding:2px 4px}
+ .bd-roles.family.bd-role-pairs{width:100%;gap:5px 8px}
+ .bd-roles.company.bd-role-pairs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

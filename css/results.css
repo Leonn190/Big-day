@@ -300,3 +300,10 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
  .pf-summary .pf-awards.dense article b{font-size:11px}.pf-summary .pf-awards.dense article small{font-size:9px}
  .pf-highlights article{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}.pf-highlights .pf-score b,.pf-summary .pf-highlights .pf-score b{font-size:15px}
 }
+
+/* Secret Awards de trios */
+.bd-award-trio{min-height:0;max-height:42vh;overflow:auto;align-content:center}
+.bd-award-trio article{justify-content:center;max-width:100%;box-sizing:border-box}
+.bd-award-trio .bd-person img{width:clamp(28px,5.2vw,90px)}
+.bd-champions.bd-award-trio:not(.bd-award-tied) .bd-person img{width:clamp(50px,12vw,170px)}
+.bd-award-trio .bd-person b{overflow-wrap:anywhere}

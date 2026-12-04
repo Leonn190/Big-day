@@ -8,4 +8,4 @@ Poderes ficam no canto inferior esquerdo; passe o mouse para ver a descrição. 
 Limpar Seleção apaga escolhas editáveis, mantendo o poder ativo e os sorteios/rerolls irreversíveis.
 Ao concluir, exporte o JSON. Resultados (admin.html) permite importar os JSONs e calcular resultados agregados.
 A versão é local: não tem servidor, autenticação nem sincronização. Use um perfil de navegador diferente para cada participante no mesmo computador, ou limpe os dados do site para reiniciar (isso apaga a sessão).
-Integrantes configurados em js/participants.js. A configuração de perguntas e a pontuação da V1 foram mantidas.
+Integrantes configurados em js/participants.js. A configuração de perguntas foi mantida. O balanceamento atualizado está em js/powers.js e RESULTADOS.md.

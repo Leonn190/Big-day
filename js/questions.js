@@ -4,21 +4,21 @@ window.QUESTIONS = [
     "id": "n-p01",
     "type": "normal",
     "category": "positive",
-    "title": "Quem você mais se aproximou em 2026?",
+    "title": "De quem você mais se aproximou ao longo de 2026?",
     "private": false
   },
   {
     "id": "n-n01",
     "type": "normal",
     "category": "negative",
-    "title": "Quem você mais se distanciou em 2026?",
+    "title": "De quem você mais se afastou ao longo de 2026?",
     "private": false
   },
   {
     "id": "n-u01",
     "type": "normal",
     "category": "neutral",
-    "title": "Quem você mais conversou em toda sua vida?",
+    "title": "Com quem do grupo você mais conversou em toda a sua vida?",
     "private": false
   },
   {
@@ -26,13 +26,13 @@ window.QUESTIONS = [
     "type": "tier",
     "title": "Inteligência",
     "labels": {
-      "S+": "Gênio incompreendido.",
-      "S": "Genial.",
-      "A": "Inteligente.",
-      "B": "Mediano.",
-      "C": "Burro.",
-      "D": "Q.I. negativo.",
-      "F": "Desafia a seleção natural."
+      "S+": "Intelecto fora da curva.",
+      "S": "Extremamente inteligente.",
+      "A": "Acima da média.",
+      "B": "Na média.",
+      "C": "Tem dificuldade com o básico.",
+      "D": "Raciocínio questionável.",
+      "F": "O cérebro funciona no modo economia de energia."
     }
   },
   {
@@ -66,15 +66,15 @@ window.QUESTIONS = [
   {
     "id": "t-02",
     "type": "tier",
-    "title": "Confiabilidade",
+    "title": "O quanto você confia nessa pessoa?",
     "labels": {
-      "S+": "Confio minha vida de olhos fechados.",
-      "S": "Confio minha vida.",
-      "A": "Muito confiável.",
+      "S+": "Confiaria minha vida sem pensar duas vezes.",
+      "S": "Contaria meu maior segredo.",
+      "A": "Posso contar com essa pessoa.",
       "B": "Depende da situação.",
-      "C": "Pouco confiável.",
-      "D": "Jamais confiaria.",
-      "F": "Trairia por um salgado."
+      "C": "Ficaria com um pé atrás.",
+      "D": "Não confiaria nem um segredo simples.",
+      "F": "Me venderia por uma coxinha."
     }
   },
   {
@@ -123,28 +123,28 @@ window.QUESTIONS = [
     "id": "n-p06",
     "type": "normal",
     "category": "positive",
-    "title": "Mais provável de se sacrificar por um membro do grupo.",
+    "title": "Quem estaria mais disposto a se sacrificar por outro integrante do grupo?",
     "private": false
   },
   {
     "id": "n-n07",
     "type": "normal",
     "category": "negative",
-    "title": "Quem você mais tem nojo?",
+    "title": "De quem você mais sente nojo?",
     "private": true
   },
   {
     "id": "t-03",
     "type": "tier",
-    "title": "Humor",
+    "title": "Qualidade do humor",
     "labels": {
       "S+": "Patrimônio humorístico da humanidade.",
-      "S": "Comédia pura.",
-      "A": "Engraçado.",
-      "B": "Normal.",
-      "C": "Sem graça.",
+      "S": "Consegue fazer qualquer situação ficar engraçada.",
+      "A": "Frequentemente me faz rir.",
+      "B": "Acerta algumas e erra outras.",
+      "C": "Raramente tem graça.",
       "D": "Inimigo do humor.",
-      "F": "Faz a call ficar em silêncio."
+      "F": "Transforma qualquer conversa do grupo em um velório."
     }
   },
   {
@@ -171,15 +171,15 @@ window.QUESTIONS = [
   {
     "id": "t-04",
     "type": "tier",
-    "title": "Beleza",
+    "title": "Aparência",
     "labels": {
       "S+": "Obra de arte.",
       "S": "Muito bonito.",
       "A": "Bonito.",
-      "B": "Mediano.",
+      "B": "Ok.",
       "C": "Feio.",
       "D": "Muito feio.",
-      "F": "Até o filtro desistiu."
+      "F": "Mais feio que bater na mãe."
     }
   },
   {
@@ -214,7 +214,7 @@ window.QUESTIONS = [
     "id": "n-p09",
     "type": "normal",
     "category": "positive",
-    "title": "Melhor desempenho como presidente do país.",
+    "title": "Quem faria o melhor governo se fosse eleito presidente do Brasil?",
     "private": false
   },
   {
@@ -241,15 +241,15 @@ window.QUESTIONS = [
   {
     "id": "t-05",
     "type": "tier",
-    "title": "Qualidade do cabelo",
+    "title": "Cabelo",
     "labels": {
-      "S+": "Patrimônio capilar.",
+      "S+": "Cabelo de comercial.",
       "S": "Impecável.",
       "A": "Bonito.",
       "B": "Normal.",
-      "C": "Ruim.",
-      "D": "Desastre capilar.",
-      "F": "Já perdeu a guerra."
+      "C": "Pouco bonito.",
+      "D": "Muito feio.",
+      "F": "Nem o melhor corte salva."
     }
   },
   {
@@ -270,7 +270,7 @@ window.QUESTIONS = [
     "id": "n-n25",
     "type": "normal",
     "category": "negative",
-    "title": "Mais irritado.",
+    "title": "Quem perde a paciência com mais facilidade?",
     "private": false
   },
   {
@@ -312,21 +312,21 @@ window.QUESTIONS = [
     "id": "n-p13",
     "type": "normal",
     "category": "positive",
-    "title": "Melhores escolhas para te ajudar numa briga física.",
+    "title": "Quem você escolheria para estar ao seu lado em uma briga?",
     "private": false
   },
   {
     "id": "t-08",
     "type": "tier",
-    "title": "Humildade",
+    "title": "Humildade e ego",
     "labels": {
-      "S+": "Humildade em pessoa.",
-      "S": "Muito humilde.",
-      "A": "Humilde.",
-      "B": "Normal.",
-      "C": "Se acha.",
-      "D": "Ego infinito.",
-      "F": "Síndrome de protagonista."
+      "S+": "Não se coloca acima de ninguém.",
+      "S": "Humilde até quando vence.",
+      "A": "Reconhece os próprios limites.",
+      "B": "Ego equilibrado.",
+      "C": "Se acha mais do que deveria.",
+      "D": "Acredita ser superior aos demais.",
+      "F": "Acha que o universo gira ao seu redor."
     }
   },
   {
@@ -347,7 +347,7 @@ window.QUESTIONS = [
     "id": "n-n16",
     "type": "normal",
     "category": "negative",
-    "title": "Mais provável de ter títulos negativos nesse formulário.",
+    "title": "Quem deve acumular mais títulos negativos neste Big Day?",
     "private": false
   },
   {
@@ -368,7 +368,7 @@ window.QUESTIONS = [
     "id": "n-p14",
     "type": "normal",
     "category": "positive",
-    "title": "Melhores escolhas para uma viagem internacional.",
+    "title": "Com quem você mais gostaria de fazer uma viagem internacional?",
     "private": false
   },
   {
@@ -382,20 +382,20 @@ window.QUESTIONS = [
     "id": "n-p15",
     "type": "normal",
     "category": "positive",
-    "title": "Quem toca música melhor?",
+    "title": "Quem tem mais habilidade tocando um instrumento musical?",
     "private": false
   },
   {
     "id": "t-10",
     "type": "tier",
-    "title": "Como seria morar junto com essa pessoa?",
+    "title": "Como seria dividir uma casa com essa pessoa?",
     "labels": {
-      "S+": "Moraria junto para sempre.",
-      "S": "Moraria junto por anos.",
+      "S+": "Moraria junto pelo resto da vida.",
+      "S": "Moraria junto tranquilamente por anos.",
       "A": "Seria uma boa experiência.",
-      "B": "Suportaria alguns meses.",
+      "B": "Suportaria algum tempo.",
       "C": "Não aguentaria uma semana.",
-      "D": "Jamais moraria junto.",
+      "D": "Não aceitaria morar junto.",
       "F": "Preferiria morar na rua."
     }
   },
@@ -403,7 +403,7 @@ window.QUESTIONS = [
     "id": "n-n18",
     "type": "normal",
     "category": "negative",
-    "title": "Mais bafo ou fedido.",
+    "title": "Quem tem a higiene pessoal mais questionável do grupo?",
     "private": true
   },
   {
@@ -417,14 +417,14 @@ window.QUESTIONS = [
     "id": "n-n19",
     "type": "normal",
     "category": "negative",
-    "title": "Maior gado da call.",
+    "title": "Maior gado do grupo.",
     "private": false
   },
   {
     "id": "n-p17",
     "type": "normal",
     "category": "positive",
-    "title": "Melhor para te defender num debate.",
+    "title": "Quem você escolheria para defender seu ponto de vista em uma discussão?",
     "private": false
   },
   {
@@ -445,7 +445,7 @@ window.QUESTIONS = [
     "id": "n-n20",
     "type": "normal",
     "category": "negative",
-    "title": "Mais muda a personalidade perto de mulher.",
+    "title": "Quem mais muda de personalidade quando tem uma mulher por perto?",
     "private": true
   },
   {
@@ -500,15 +500,15 @@ window.QUESTIONS = [
   {
     "id": "t-12",
     "type": "tier",
-    "title": "Qual será sua proximidade com essa pessoa em 2030?",
+    "title": "Como estará sua amizade com essa pessoa em 2030?",
     "labels": {
-      "S+": "Amizade para a vida inteira.",
-      "S": "Continuaremos muito próximos.",
-      "A": "Manteremos uma boa amizade.",
-      "B": "Conversaremos ocasionalmente.",
-      "C": "Estaremos bastante distantes.",
-      "D": "Perderemos contato.",
-      "F": "Nem teremos mais notícias."
+      "S+": "Super amizade para a vida toda.",
+      "S": "Continuaremos extremamente próximos.",
+      "A": "Manteremos uma amizade presente.",
+      "B": "Amigos que conversam de vez em quando.",
+      "C": "Só nos veremos em encontros do grupo.",
+      "D": "Provavelmente perderemos contato.",
+      "F": "Seremos praticamente desconhecidos."
     }
   },
   {
@@ -522,7 +522,7 @@ window.QUESTIONS = [
     "id": "n-n24",
     "type": "normal",
     "category": "negative",
-    "title": "Quem você não trocaria de vida?",
+    "title": "Com quem você menos gostaria de trocar de vida?",
     "private": false
   },
   {
@@ -537,7 +537,7 @@ window.QUESTIONS = [
     "type": "tier",
     "title": "Gosto musical",
     "labels": {
-      "S+": "DJ oficial da Mega.",
+      "S+": "DJ oficial do grupo.",
       "S": "Gosto musical impecável.",
       "A": "Passaria o AUX.",
       "B": "Tem músicas boas e ruins.",
@@ -550,7 +550,7 @@ window.QUESTIONS = [
     "id": "s-predictions",
     "type": "special",
     "mode": "predictions",
-    "title": "Previsões da Mega",
+    "title": "Previsões do grupo",
     "subtitle": "Quem você acha que vai ganhar cada categoria?"
   }
 ];

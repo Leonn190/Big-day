@@ -208,7 +208,7 @@ window.QUESTIONS = [
     "type": "special",
     "mode": "family",
     "title": "Monte sua família",
-    "subtitle": "Escolha 2 pais, 2 irmãos, 2 filhos e 1 tio fracassado."
+    "subtitle": "Escolha 2 pais, 2 filhos, 2 irmãos e 1 tio problemático."
   },
   {
     "id": "n-p09",
@@ -222,13 +222,6 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Mais mentiroso.",
-    "private": false
-  },
-  {
-    "id": "n-p10",
-    "type": "normal",
-    "category": "positive",
-    "title": "Quem seria o melhor pai?",
     "private": false
   },
   {

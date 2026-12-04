@@ -4,7 +4,7 @@ window.Rules = (() => {
  const tiers={base:{S:7,A:3,B:0,C:-3,D:-7},boost:{S:9,A:4,B:0,C:-4,D:-9},expand:{'S+':10,S:7,A:3,B:0,C:-3,D:-7,F:-10}};
  const qs=()=>QUESTIONS.filter(q=>q.enabled!==false);
  const people=(s,p)=>PARTICIPANTS.filter(x=>x.id!==s.identity||p==='ego');
- const left=(s,k)=>powers[k].count-Object.values(s.answers).filter(a=>a.power===k).length;
+ const left=(s,k)=>powers[k].count-qs().filter(q=>s.answers[q.id]?.power===k).length;
  const points=p=>ranks[p]||ranks.base;
  const tierPoints=p=>tiers[p]||tiers.base;
  const compatible=(q,k)=>q.type!=='special'&&(k!=='convict'||q.type==='normal');

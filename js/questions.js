@@ -117,7 +117,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Menor rola.",
-    "private": true
+    "private": false
   },
   {
     "id": "n-p06",
@@ -131,7 +131,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "De quem você mais sente nojo?",
-    "private": true
+    "private": false
   },
   {
     "id": "t-03",
@@ -187,7 +187,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Mais chances de broxar no ato.",
-    "private": true
+    "private": false
   },
   {
     "id": "n-p08",
@@ -292,7 +292,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Pior gosto para mulheres.",
-    "private": true
+    "private": false
   },
   {
     "id": "n-p12",
@@ -404,7 +404,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Quem tem a higiene pessoal mais questionável do grupo?",
-    "private": true
+    "private": false
   },
   {
     "id": "n-p16",
@@ -446,7 +446,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Quem mais muda de personalidade quando tem uma mulher por perto?",
-    "private": true
+    "private": false
   },
   {
     "id": "n-p18",
@@ -460,7 +460,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Mais gay.",
-    "private": true
+    "private": false
   },
   {
     "id": "s-labels",
@@ -481,7 +481,7 @@ window.QUESTIONS = [
     "type": "normal",
     "category": "negative",
     "title": "Maior número de punhetas batidas.",
-    "private": true
+    "private": false
   },
   {
     "id": "n-u04",

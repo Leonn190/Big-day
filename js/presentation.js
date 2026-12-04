@@ -55,6 +55,15 @@ window.Presentation=(function presentationModule(){
  }
  function awardHash(id,index){let h=2166136261^(index+1);for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
  function awardMembers(id){return '<div class="aw-members" style="--members:'+id.split('|').length+'">'+group(id)+'</div>'}
+ function podiumGroups(rows){
+  const groups=new Map();
+  for(const row of rows){
+   if(row.eligible===false||!Number.isFinite(row.position))continue;
+   if(!groups.has(row.position))groups.set(row.position,[]);
+   groups.get(row.position).push(row);
+  }
+  return [...groups.values()].slice(0,3);
+ }
  function award(a,step){
   const header='<div class="aw-heading"><span class="aw-symbol">'+E(a.icon)+'</span><p>'+E(a.description)+'</p></div>';
   if(!a.winners.length)return header+blank();
@@ -62,9 +71,10 @@ window.Presentation=(function presentationModule(){
   const survivors=awardSurvivors(a,step);
   let scene='';
   if(final){
-   scene='<div class="aw-podium'+(a.winners.length>1?' aw-tied':'')+'">'+[2,1,3].map(pos=>{
-    const entries=a.candidates.filter(x=>x.position===pos);
-    return '<section class="aw-place aw-place-'+pos+'"><div class="aw-medal">'+(pos===1?(entries.length>1?'Empate oficial':'Título conquistado'):pos+'º lugar')+'</div><div class="aw-place-list">'+(entries.length?entries.map(x=>'<article class="aw-final-entry" data-award-id="'+E(x.id)+'">'+awardMembers(x.id)+awardScore(a,x)+'</article>').join(''):'<span class="aw-no-place">—</span>')+'</div></section>';
+   const groups=podiumGroups(a.candidates);
+   scene='<div class="aw-podium'+(a.winners.length>1?' aw-tied':'')+'">'+[2,1,3].map(slot=>{
+    const entries=groups[slot-1]||[],pos=entries[0]?.position;
+    return '<section class="aw-place aw-place-'+slot+'"><div class="aw-medal">'+(slot===1?(entries.length>1?'Empate oficial':'Título conquistado'):pos?pos+'º lugar':'')+'</div><div class="aw-place-list">'+entries.map(x=>'<article class="aw-final-entry" data-award-id="'+E(x.id)+'">'+awardMembers(x.id)+awardScore(a,x)+'</article>').join('')+'</div></section>';
    }).join('')+'</div>';
   }else{
    const active=survivors.slice().sort((x,y)=>awardHash(x.id,a.index)-awardHash(y.id,a.index)||x.id.localeCompare(y.id));
@@ -258,11 +268,11 @@ window.Presentation=(function presentationModule(){
  function initDynamic(host,s,r){
   if(s.type==='normal'){
    if(s.q.private)return null;
-   const rows=s.rows||normalRows(r,s.q),max=Math.max(1,...rows.map(x=>x.score));
-   host.innerHTML='<div class="bd-live-podium">'+[2,1,3].map(pos=>{const items=rows.filter(x=>x.eligible&&x.position===pos),score=items[0]?.score||0;
-    return '<div class="bd-live-place p'+pos+'" data-place="'+pos+'" style="--height:'+Math.max(5,score/max*65)+'%"><div class="bd-live-winners" hidden>'+items.map(x=>coloredAvatar(x.id)).join('')+'</div><div class="bd-live-column"><b>'+pos+'º</b><strong data-score="'+score+'">—</strong></div></div>';
-   }).join('')+'</div>';
-   return {kind:'normal',rows,mode:s.mode||'normal',usage:s.mode==='family'?null:r.powerUsage[s.q.id]};
+   const rows=s.rows||normalRows(r,s.q),max=Math.max(1,...rows.map(x=>x.score)),groups=podiumGroups(rows);
+   host.innerHTML=groups.length?'<div class="bd-live-podium">'+[2,1,3].filter(slot=>groups[slot-1]).map(slot=>{const items=groups[slot-1],pos=items[0].position,score=items[0].score;
+    return '<div class="bd-live-place p'+slot+'" data-place="'+slot+'" style="--height:'+Math.max(5,score/max*(items.length>4?42:65))+'%;--winner-size:'+(items.length>4?'min(3.8vw,7vh)':items.length>2?'min(4.8vw,9vh)':'min(6vw,110px)')+'"><div class="bd-live-winners" hidden>'+items.map(x=>coloredAvatar(x.id)).join('')+'</div><div class="bd-live-column"><b>'+pos+'º</b><strong data-score="'+score+'">—</strong></div></div>';
+   }).join('')+'</div>':blank();
+   return {kind:'normal',rows,places:groups.length,mode:s.mode||'normal',usage:s.mode==='family'?null:r.powerUsage[s.q.id]};
   }
   if(s.type==='tier'){
    const rows=r.tiers[s.q.id],order=[...PARTICIPANTS].map(p=>rows.find(x=>x.id===p.id)).filter(Boolean);
@@ -285,11 +295,11 @@ window.Presentation=(function presentationModule(){
   const duration=animate&&!reduced()?850:0;
   if(state.kind==='labels')return revealLabel(host,state,step,duration);
   if(state.kind==='normal'){
-   if(step===4){host.innerHTML=details(state.rows,state.mode,state.usage);return animate&&!reduced()?350:0}
-   const place=host.querySelector('[data-place="'+(4-step)+'"]');if(!place)return 0;
+   if(step===state.places+1){host.innerHTML=details(state.rows,state.mode,state.usage);return animate&&!reduced()?350:0}
+   const place=host.querySelector('[data-place="'+(state.places+1-step)+'"]');if(!place)return 0;
    const value=place.querySelector('[data-score]'),winner=place.querySelector('.bd-live-winners');place.classList.add('shown');countUp(value,+value.dataset.score,duration);
-   const reveal=()=>{if(!place.isConnected)return;winner.hidden=false;if(duration)winner.animate([{opacity:0,transform:'translateY(12px) scale(.88)'},{opacity:1,transform:'none'}],{duration:380,fill:'both'});if(step===3&&duration&&winner.children.length){place.classList.add('victory');place.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:1000})}};
-   if(duration)setTimeout(reveal,duration);else reveal();return duration?duration+(step===3?1000:420):0;
+   const reveal=()=>{if(!place.isConnected)return;winner.hidden=false;if(duration)winner.animate([{opacity:0,transform:'translateY(12px) scale(.88)'},{opacity:1,transform:'none'}],{duration:380,fill:'both'});if(step===state.places&&duration&&winner.children.length){place.classList.add('victory');place.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:1000})}};
+   if(duration)setTimeout(reveal,duration);else reveal();return duration?duration+(step===state.places?1000:420):0;
   }
   if(state.kind==='tier'){
    const batch=state.order.slice(Math.floor((step-1)/2)*3,Math.floor((step-1)/2)*3+3),tray=host.querySelector('.bd-tier-tray');
@@ -322,9 +332,10 @@ window.Presentation=(function presentationModule(){
  }
 
  function start(root,r,awards,onExit,demo){
- const Q=Results.qs(),slides=[{type:'intro',title:'THE BIG DAY',max:1},...Q.filter(q=>q.type!=='special').flatMap(q=>q.type==='tier'&&!q.private?[{type:'tier',title:q.title,q,max:8},...['positive','negative'].map((sign,i)=>({type:'tierResult',title:tierTitles[q.id]?.[i]||q.title+' — '+(i?'negativa':'positiva'),q,sign,rows:tierRows(r,q,sign),max:0}))]:[{type:q.type,title:q.title,q,max:q.private?0:4}]),...Q.filter(q=>q.type==='special').flatMap(q=>[{type:'special',title:q.title,q,max:({investment:5,predictions:2,labels:Special.roles.labels.length,perfect:10})[q.mode]||Special.roles[q.mode].length*(['family','company'].includes(q.mode)?2:1)},...(q.mode==='family'?familySlides(r,q):[])]),...awards.awards.map(a=>({type:'award',title:a.title,a,max:a.winners.length?5:0})),...PARTICIPANTS.map(p=>({type:'card',title:p.name,c:awards.cards[p.id],max:10})),{type:'end',title:'THE BIG DAY',max:0}];
+ const Q=Results.qs(),slides=[{type:'intro',title:'THE BIG DAY',max:0},...Q.filter(q=>q.type!=='special').flatMap(q=>q.type==='tier'&&!q.private?[{type:'tier',title:q.title,q,max:8},...['positive','negative'].map((sign,i)=>({type:'tierResult',title:tierTitles[q.id]?.[i]||q.title+' — '+(i?'negativa':'positiva'),q,sign,rows:tierRows(r,q,sign),max:0}))]:[{type:q.type,title:q.title,q,max:q.private?0:4}]),...Q.filter(q=>q.type==='special').flatMap(q=>[{type:'special',title:q.title,q,max:({investment:5,predictions:2,labels:Special.roles.labels.length,perfect:10})[q.mode]||Special.roles[q.mode].length*(['family','company'].includes(q.mode)?2:1)},...(q.mode==='family'?familySlides(r,q):[])]),...awards.awards.map(a=>({type:'award',title:a.title,a,max:a.winners.length?5:0})),...PARTICIPANTS.map(p=>({type:'card',title:p.name,c:awards.cards[p.id],max:10})),{type:'end',title:'THE BIG DAY',max:0}];
+ for(const slide of slides)if(slide.type==='normal'&&!slide.q.private)slide.max=podiumGroups(slide.rows||normalRows(r,slide.q)).length+1;
  let index=0,step=0,nav=false,locked=false,lastIndex=-1,lastStep=0,dynamic=null,timer=0;const previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
- function render(){const s=slides[index],fresh=lastIndex!==index,forward=!fresh&&step===lastStep+1;let html='';if(s.type==='intro')html='<div class="bd-opening"><div class="bd-year">2026</div><h1>THE<br>BIG DAY</h1><p> A GRANDE NOITE DA CALL </p>'+(step?'<div class="bd-stats">'+badge('Participantes',r.stats.participants)+badge('Respostas',r.stats.questions)+badge('Votos / avaliações',r.stats.votes)+badge('Poderes',r.stats.powers)+badge('Previsões',r.stats.predictions)+badge('Investimentos',money(r.stats.money))+'</div>':'')+'</div>';else if(s.type==='end')html='<div class="bd-opening"><h1>THE BIG DAY<br>2026</h1><p>Obrigado por fazer parte desta história.</p><div class="bd-nominees">'+PARTICIPANTS.map(p=>avatar(p.id)).join('')+'</div><p>ATÉ A PRÓXIMA · MEGA FORMS</p></div>';else if(s.type==='normal'&&s.q.private)html='<div class="bd-empty">Categoria reservada — disponível apenas ao administrador.</div>';else if(s.type==='tierResult')html=details(s.rows,'tier',r.powerUsage[s.q.id]);else if(s.type==='normal'||s.type==='tier'||['investment','labels'].includes(s.q?.mode))html='';else if(s.type==='special')html=special(r,s.q,step);else if(s.type==='award')html=award(s.a,step);else html=card(s.c,step,r);
+ function render(){const s=slides[index],fresh=lastIndex!==index,forward=!fresh&&step===lastStep+1;let html='';if(s.type==='intro')html='<div class="bd-opening bd-intro"><div class="bd-year">2026</div><h1>THE<br>BIG DAY</h1><div class="bd-intro-band"><div class="bd-intro-track">'+[false,true].map(copy=>'<div class="bd-intro-set"'+(copy?' aria-hidden="true"':'')+'>'+PARTICIPANTS.map(p=>'<img src="'+E(p.photo)+'" alt="'+(copy?'':E(p.name))+'" draggable="false">').join('')+'</div>').join('')+'</div></div></div>';else if(s.type==='end')html='<div class="bd-opening"><h1>THE BIG DAY<br>2026</h1><p>Obrigado por fazer parte desta história.</p><div class="bd-nominees">'+PARTICIPANTS.map(p=>avatar(p.id)).join('')+'</div><p>ATÉ A PRÓXIMA · MEGA FORMS</p></div>';else if(s.type==='normal'&&s.q.private)html='<div class="bd-empty">Categoria reservada — disponível apenas ao administrador.</div>';else if(s.type==='tierResult')html=details(s.rows,'tier',r.powerUsage[s.q.id]);else if(s.type==='normal'||s.type==='tier'||['investment','labels'].includes(s.q?.mode))html='';else if(s.type==='special')html=special(r,s.q,step);else if(s.type==='award')html=award(s.a,step);else html=card(s.c,step,r);
  const markup='<div class="bd-stage act-'+s.type+'"><div class="bd-glow"></div><header><span>THE BIG DAY / 2026</span><span>'+ (demo?'SIMULAÇÃO · ':'')+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></header><main class="bd-slide">'+(['intro','end','card'].includes(s.type)?'':'<div class="bd-kicker">'+({normal:'CATEGORIA',tier:'TIER LIST',tierResult:'TIER LIST · RESULTADOS',special:'ESPECIAL',award:'SECRET AWARDS',card:'FICHA INDIVIDUAL'})[s.type]+'</div><h1>'+E(s.title)+'</h1>')+'<div class="bd-content">'+html+'</div></main><footer><div class="bd-progress"><i style="width:'+100*(index+(step/(s.max+1)))/slides.length+'%"></i></div><div class="bd-controls"><button data-c="back">←</button><button data-c="next">Revelar →</button><button data-c="all">'+(s.type==='card'?'Ficha completa':'Tudo')+'</button>'+(s.type==='card'&&step===10?'<button data-c="download">Salvar ficha PNG</button>':'')+'<button data-c="prevcat">Categoria −</button><button data-c="nextcat">Categoria +</button><button data-c="nav">Navegar</button><button data-c="full">Tela cheia</button><button data-c="restart">Reiniciar</button><button data-c="exit">Sair</button></div></footer>'+(nav?'<div class="bd-nav"><label>Ir para categoria <select id="bd-jump">'+slides.map((s,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+(i+1)+' · '+E(s.title)+'</option>').join('')+'</select></label></div>':'')+'</div>';
 
  const template=document.createElement('template');template.innerHTML=markup;const nextStage=template.content.firstElementChild;let delay=0;
@@ -340,7 +351,27 @@ window.Presentation=(function presentationModule(){
  lastIndex=index;lastStep=step;clearTimeout(timer);locked=delay>0;if(locked)timer=setTimeout(()=>locked=false,delay);
  }
 
- function change(action){if(action==='exit'){cleanup();onExit();return}if(action==='full'){if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});return}if(locked)return;const s=slides[index];if(action==='download'){if(s.type==='card'&&step===s.max)downloadProfile(s.c,r).catch(e=>alert('Não foi possível salvar a ficha: '+e.message));return}if(action==='next'){if(step<s.max)step++;else if(index<slides.length-1){index++;step=0}}if(action==='back'){if(step>0)step--;else if(index>0){index--;step=slides[index].max}}if(action==='all')step=s.max;if(action==='nextcat'){index=Math.min(index+1,slides.length-1);step=0}if(action==='prevcat'){index=Math.max(index-1,0);step=0}if(action==='restart'){index=0;step=0;lastIndex=-1}if(action==='nav')nav=!nav;render()}
+ function launchIntro(){
+  const stage=root.firstElementChild,track=stage.querySelector('.bd-intro-track'),title=stage.querySelector('.bd-intro h1');
+  const duration=1500,animation=track.getAnimations()[0],started=performance.now();
+  locked=true;
+  const flash=document.createElement('div');flash.className='bd-intro-flash';stage.append(flash);
+  title.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.1)',filter:'brightness(1.3)',offset:.35},{transform:'scale(2.8)',filter:'brightness(2.2)'}],{duration,easing:'cubic-bezier(.45,.02,.85,.85)',fill:'forwards'});
+  flash.animate([{opacity:0},{opacity:0,offset:.38},{opacity:1}],{duration,easing:'ease-in',fill:'forwards'});
+  function accelerate(now){
+   if(!stage.isConnected)return;
+   const p=Math.min(1,(now-started)/duration);
+   animation?.updatePlaybackRate(1+35*p*p);
+   if(p<1)requestAnimationFrame(accelerate);
+  }
+  requestAnimationFrame(accelerate);
+  timer=setTimeout(()=>{
+   index=1;step=0;render();
+   const cover=document.createElement('div');cover.className='bd-intro-flash';root.firstElementChild.append(cover);
+   cover.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-out',fill:'forwards'}).finished.then(()=>cover.remove(),()=>cover.remove());
+  },duration);
+ }
+ function change(action){if(action==='exit'){cleanup();onExit();return}if(action==='full'){if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});return}if(locked)return;const s=slides[index];if(action==='download'){if(s.type==='card'&&step===s.max)downloadProfile(s.c,r).catch(e=>alert('Não foi possível salvar a ficha: '+e.message));return}if(action==='next'&&s.type==='intro'&&!reduced()){launchIntro();return}if(action==='next'){if(step<s.max)step++;else if(index<slides.length-1){index++;step=0}}if(action==='back'){if(step>0)step--;else if(index>0){index--;step=slides[index].max}}if(action==='all')step=s.max;if(action==='nextcat'){index=Math.min(index+1,slides.length-1);step=0}if(action==='prevcat'){index=Math.max(index-1,0);step=0}if(action==='restart'){index=0;step=0;lastIndex=-1}if(action==='nav')nav=!nav;render()}
  function click(e){const filter=e.target.closest('[data-filter]');if(filter){const screen=filter.closest('.bd-detail-screen'),s=slides[index],mode=s.type==='tierResult'?'tier':dynamic?.mode||'normal',rows=s.type==='tierResult'?s.rows:dynamic?.rows;if(!rows)return;filter.setAttribute('aria-pressed',String(filter.getAttribute('aria-pressed')!=='true'));const first=screen.querySelector('[data-filter="first"]').getAttribute('aria-pressed')==='true',base=screen.querySelector('[data-filter="base"]').getAttribute('aria-pressed')==='true',target=screen.querySelector('.bd-chart');target.innerHTML=chart(rows,mode,first,base);if(!reduced())target.animate([{opacity:.35},{opacity:1}],{duration:250});return}const b=e.target.closest('[data-c]');if(b){change(b.dataset.c);return}if(!e.target.closest('select,.bd-nav,footer,.bd-pie,.bd-filters'))change('next')}
  function keys(e){if(e.repeat||e.target.matches('input,select,textarea,button'))return;const action={' ':'next',ArrowRight:'next',ArrowLeft:'back',ArrowDown:'nextcat',ArrowUp:'prevcat',a:'all',f:'full',Escape:'exit'}[e.key];if(action){e.preventDefault();change(action)}}
  function jump(e){if(locked)return;if(e.target.id==='bd-jump'){index=+e.target.value;step=0;nav=false;render()}}

@@ -51,13 +51,13 @@ body:has(.form-view) .atmosphere,body:has(.choose-screen) .atmosphere,body:has(.
 .question-map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;width:min(620px,100%);margin:48px auto 0}
 .map-square{aspect-ratio:1;position:relative;border:1px solid #55303c;border-radius:7px;background:var(--map-bg,#29161d);color:#f5edf0;display:grid;place-items:center;font-size:15px;font-weight:700;min-width:0;padding:0;transition:filter .12s,border .12s}
 .map-square.map-special{background:var(--map-bg,#6a4620);border-color:#b98b45;color:#fff2d8}
-.map-square.map-tier{background:var(--map-bg,#3b293f)}
+
 .map-square.current{outline:2px solid #f4dfe5;outline-offset:2px}
 .map-square:hover{filter:brightness(1.3)}
 .status-dot{position:absolute;width:7px;height:7px;left:6px;bottom:6px;border-radius:50%;background:#ef445b;box-shadow:0 0 0 1px #140a0f65}
 .status-dot.status-done{background:#44d17a}.status-dot.status-partial{background:#f1c44e}
 .tier-mark{position:absolute;top:5px;right:5px;display:flex;flex-direction:column;gap:2px}
-.tier-mark i{width:9px;height:2px;background:#eaa0a4;border-radius:1px}.tier-mark i:nth-child(2){background:#e7c37b;width:7px}.tier-mark i:nth-child(3){background:#a9c58d;width:5px}
+.tier-mark i{width:9px;height:2px;background:currentColor;opacity:.65;border-radius:1px}.tier-mark i:nth-child(2){width:7px}.tier-mark i:nth-child(3){width:5px}
 .skipped-view{display:flex;flex-direction:column;align-items:center;gap:10px;color:#c9aeb7;padding:24px}
 .compact-tier .tier-pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px;min-height:36px}
 .compact-tier .person{min-height:34px;padding:6px 11px;justify-content:center;border-radius:6px}
@@ -138,7 +138,7 @@ body{background:radial-gradient(circle at top,#260811 0%,#0c0608 44%,#080405 100
 .outside-arrow:hover:not(:disabled){color:#ff6c8d;transform:scale(1.06)}
 .question-map{width:min(980px,100%);margin:38px auto 0;gap:10px}
 .map-square{height:52px;border-radius:12px;background:linear-gradient(180deg,#2a151c,#1a0c11);font-size:15px}
-.map-square.map-tier{background:linear-gradient(180deg,#322238,#25172b)}
+
 .map-square.map-special{background:linear-gradient(180deg,#57411d,#3c2a11);border-color:#a77f3d}
 .compact-tier{display:flex;flex-direction:column;gap:8px}
 .photo-pool{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:6px}
@@ -241,7 +241,7 @@ body:has(.form-view) .atmosphere,body:has(.choose-screen) .atmosphere,body:has(.
 .outside-arrow{width:44px;height:60px;border:1px solid #68303c;background:#241017;border-radius:14px;font-size:45px;line-height:45px;color:#e5afbe;box-shadow:0 6px 22px #0004}.outside-arrow:hover:not(:disabled){border-color:#ee627b;background:#431725;transform:none}
 .map-panel{max-width:1040px;margin:10px auto 0;padding:24px 28px 28px;border:1px solid #5c2937;border-radius:20px;background:linear-gradient(150deg,#251018,#150a0f);box-shadow:0 20px 60px #0005}
 .map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.map-heading h2{margin:7px 0 0;font-size:24px}.map-completed{font-size:18px;font-weight:800;color:#efbdc9}.map-legend{justify-content:flex-start;margin:15px 0}.legend-dot.pending{background:#ef445b}.legend-dot.partial{background:#f1c44e}.legend-dot.done{background:#44d17a}
-.question-map{width:100%;margin:0;gap:9px}.map-square{height:54px;aspect-ratio:auto;background:var(--map-bg,#27121a);border-color:#663343;transition:background .15s,border-color .15s,box-shadow .15s}.map-square.map-tier{background:var(--map-bg,#35223d)}.map-square.map-special{background:var(--map-bg,#513819)}.map-square.current{outline:2px solid #ff8099;outline-offset:2px;box-shadow:0 0 15px #f32b5c40}.map-square:hover{border-color:#f8879b}
+.question-map{width:100%;margin:0;gap:9px}.map-square{height:54px;aspect-ratio:auto;background:var(--map-bg,#27121a);border-color:#663343;transition:background .15s,border-color .15s,box-shadow .15s}.map-square.map-special{background:var(--map-bg,#513819)}.map-square.current{outline:2px solid #ff8099;outline-offset:2px;box-shadow:0 0 15px #f32b5c40}.map-square:hover{border-color:#f8879b}
 .special-content .role,.special-content .money-card,.special-content .prediction{padding:16px;border-radius:12px}.special-content .select-grid{gap:14px}.special-content .prediction h3{min-height:34px}.special-content .traits{gap:12px}
 .labels-wrap{overflow:visible;padding:0}.labels-table{width:100%;table-layout:fixed;border-spacing:5px 8px;border-collapse:separate;margin:0}.labels-table th,.labels-table td{min-width:0;width:auto;padding:0;text-align:center}.labels-table th:first-child{width:150px;white-space:normal;line-height:1.25;font-size:13px;padding:0 8px;text-align:left;overflow-wrap:anywhere}.labels-table thead th{position:static;background:transparent}.labels-table tbody th{background:#27111a;border:1px solid #542b38;border-radius:9px}.table-person{font-size:11px;gap:5px;overflow-wrap:anywhere}.table-person .avatar{width:48px;height:48px;border-radius:10px}.label-cell{width:100%;height:48px;border-radius:9px;font-size:17px;box-shadow:inset 0 1px 0 #ffffff0c}.label-cell.lvl-0{color:#865365}.label-cell:hover{transform:none}.matrix-legend{justify-content:flex-end;margin-bottom:6px}.matrix-key{display:inline-block;width:13px;height:13px;border-radius:4px;background:#231018;border:1px solid #6a3344}.matrix-key.lvl-1{background:#7e2139;border-color:#dc5e7b}.matrix-key.lvl-2{background:#d7375e;border-color:#ff93ab}.mobile-matrix{display:none}
 .minimal-home:before,.minimal-home:after{display:block}.minimal-home{min-height:calc(100svh - 78px)}.minimal-home h1{filter:drop-shadow(0 10px 45px #d6214840)}.choose-screen{max-width:1050px}.identity-card{transition:transform .18s,border-color .18s,box-shadow .18s}.identity-card:hover{transform:translateY(-3px);box-shadow:0 8px 25px #c2234833}
@@ -290,8 +290,8 @@ body:has(.form-view) .atmosphere,body:has(.choose-screen) .atmosphere,body:has(.
 @media(prefers-reduced-motion:reduce){.question-card.power-pulse:after,.power-square.power-pop{animation:none!important}}
 
 /* Sortable tier board, single-seat cards and budget sliders. */
-.map-square.map-tier{background:var(--map-bg,#633f88);border-color:#a77bd0}
-.map-square.map-tier:hover{border-color:#d5b6ff}
+
+
 .question-card.type-tier{height:auto;min-height:910px}
 .compact-tier .tier-board{height:auto;grid-template-rows:none;grid-auto-rows:minmax(70px,auto)}
 .compact-tier .tier{height:auto;min-height:70px}

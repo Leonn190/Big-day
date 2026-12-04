@@ -369,3 +369,18 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
  .aw-medal{letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){.aw-fly-inner,.aw-air{animation:none!important}}
+
+/* Opening: continuous participant strip and one-click light transition. */
+.act-intro .bd-slide{overflow:hidden}
+.bd-intro{gap:clamp(8px,2vh,25px);width:100%;max-width:none}
+.bd-intro h1{font-size:clamp(60px,min(12vw,20vh),180px);transform-origin:center;position:relative;z-index:1}
+.bd-intro-band{width:100vw;overflow:hidden;margin-top:clamp(15px,4vh,48px);padding:12px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);border-block:1px solid #ffb8c019}
+.bd-intro-track{display:flex;width:max-content;animation:bd-intro-scroll 24s linear infinite;will-change:transform}
+.bd-intro-set{display:flex;align-items:center;flex:none;gap:clamp(10px,2vw,30px);padding-right:clamp(10px,2vw,30px)}
+.bd-intro-set img{width:clamp(50px,min(8vw,14vh),120px);aspect-ratio:1;object-fit:cover;border:2px solid #f7a9b969;border-radius:18%;box-shadow:0 6px 24px #0008,0 0 14px #e6324c38;flex:none}
+@keyframes bd-intro-scroll{to{transform:translateX(-50%)}}
+.bd-intro-flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:30;pointer-events:none}
+.bd-live-winners{width:100%;max-height:47%;align-content:flex-end}
+.bd-live-winners .bd-person img{width:clamp(22px,var(--winner-size,6vw),110px)}
+.bd-live-winners .bd-person b{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.bd-intro-track{animation:none}}

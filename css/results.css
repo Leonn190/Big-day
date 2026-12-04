@@ -307,3 +307,65 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
 .bd-award-trio .bd-person img{width:clamp(28px,5.2vw,90px)}
 .bd-champions.bd-award-trio:not(.bd-award-tied) .bd-person img{width:clamp(50px,12vw,170px)}
 .bd-award-trio .bd-person b{overflow-wrap:anywhere}
+
+
+/* Secret Awards: rising candidates, elimination and winner podium */
+.act-award .bd-slide{overflow:hidden}
+.act-award .bd-content{gap:clamp(3px,1vh,12px)}
+.aw-heading{display:flex;align-items:center;justify-content:center;gap:.65em;flex:none;color:#e9cdb3;text-align:center}
+.aw-heading p{margin:0;font-size:clamp(12px,1.2vw,19px);line-height:1.2}
+.aw-symbol{font-size:1.65em;line-height:1;color:var(--bd-gold);text-shadow:0 0 22px #eac16f}
+.aw-arena{position:relative;isolation:isolate;container-type:size;flex:1;min-height:0;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 64%,#92432626,transparent 65%);border:1px solid #f5ce7812}
+.aw-air{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.25;mask-image:radial-gradient(ellipse,#000 10%,transparent 84%);background-image:radial-gradient(ellipse 1px 13px at 13% 35%,#ffd78ca0 70%,transparent),radial-gradient(ellipse 1px 22px at 54% 20%,#ffc77e80 70%,transparent),radial-gradient(ellipse 1px 9px at 83% 80%,#fff4d3a0 70%,transparent);background-size:157px 143px,239px 195px,119px 117px;animation:aw-sky 2.4s linear infinite}
+@keyframes aw-sky{from{background-position:0 0,0 0,0 0}to{background-position:0 143px,0 195px,0 117px}}
+.aw-halo{position:absolute;z-index:-1;inset:4% 13%;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#ffd97847 0%,#e5953020 28%,transparent 67%)}
+.aw-finale .aw-halo{opacity:.5}
+.aw-flight-card{position:absolute;translate:-50% -50%;width:var(--tile);display:flex;justify-content:center;align-items:center;z-index:1;pointer-events:none}
+.aw-fly-inner{position:relative;padding:.25em;width:min(100%,calc(var(--face) * 1.05));animation:aw-float var(--bob) ease-in-out var(--phase) infinite;will-change:transform}
+.aw-fly-inner::after{content:"";position:absolute;top:78%;left:32%;width:36%;height:35%;background:linear-gradient(#ffcf6850,transparent);filter:blur(7px);transform:perspective(70px) rotateX(-35deg);z-index:-1;opacity:.6;pointer-events:none}
+@keyframes aw-float{0%,100%{transform:translateY(4px) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+.aw-members{display:grid;grid-template-columns:repeat(var(--members),minmax(0,1fr));gap:clamp(3px,.7vw,12px);align-items:start;justify-content:center}
+.aw-members .bd-person{min-width:0;gap:4px}
+.aw-members .bd-person img{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid #f5d38f88;box-shadow:0 0 14px #f9a8443b,0 8px 22px #090406a0;object-fit:cover}
+.aw-members .bd-person b{font-size:clamp(9px,1.15vw,18px);color:#fff;white-space:nowrap;text-shadow:0 2px 5px #000}
+.aw-flight-card .aw-members{width:100%}
+.aw-group-2 .aw-flight-card .aw-fly-inner,.aw-group-3 .aw-flight-card .aw-fly-inner{width:min(100%,calc(var(--face) * 1.5))}
+.aw-falling{z-index:3;pointer-events:none}
+.aw-falling .aw-fly-inner{animation:none!important;filter:saturate(.35)}
+.aw-falling .aw-fly-inner::after{display:none}
+.aw-caption{flex:none;text-align:center;color:#d2a985;font-size:clamp(10px,.88vw,15px);letter-spacing:.12em;text-transform:uppercase;padding:.15em}
+.aw-podium{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.48fr) minmax(0,1fr);align-items:center;gap:2.2%;padding:1.5% 3%;min-height:0}
+.aw-place{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:0;max-height:94%;gap:clamp(5px,1vh,14px);color:#c8d1e2}
+.aw-place-1{color:var(--bd-gold);z-index:2}
+.aw-place-3{color:#d99165}
+.aw-medal{font-size:clamp(10px,1.3vw,22px);font-weight:850;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.aw-place-1 .aw-medal{text-shadow:0 0 24px #ffbd4d88}
+.aw-place-list{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,18px);max-height:100%;min-height:0;width:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#c38d4d66 transparent;padding:8px}
+.aw-final-entry{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,14px);width:100%;min-width:0;flex:none}
+.aw-final-entry .aw-members{width:min(100%,33cqh,19cqw)}
+.aw-place-1 .aw-final-entry .aw-members{width:min(100%,46cqh,29cqw)}
+.aw-group-2 .aw-place-1 .aw-members,.aw-group-3 .aw-place-1 .aw-members{width:min(100%,62cqh,37cqw)}
+.aw-final-entry .bd-person img{border-color:#c8d1e2;box-shadow:0 0 18px #e9b46130,0 9px 24px #0007}
+.aw-place-3 .bd-person img{border-color:#d99165}
+.aw-place-1 .bd-person img{border:3px solid #f8d47a;box-shadow:0 0 30px #f9b84f60,0 0 3px 2px #fff0b8,0 15px 32px #0009}
+.aw-place-1 .bd-person b{font-size:clamp(12px,1.75vw,26px)}
+.aw-stat{text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+.aw-stat strong{font-size:clamp(15px,2vw,32px);line-height:1;overflow-wrap:anywhere;color:currentColor}
+.aw-place-1 .aw-stat strong{font-size:clamp(22px,3.5vw,56px);text-shadow:0 0 24px #f5ce7840}
+.aw-stat small{font-size:clamp(9px,1vw,15px);color:#e9cdb3;line-height:1.2}
+.aw-no-place{opacity:.4;font-size:1.8em}
+.aw-tied .aw-place-list{max-height:72cqh}
+.aw-tied .aw-place-1 .aw-final-entry .aw-members{width:min(100%,22cqh,20cqw)}
+.aw-tied .aw-place-1 .aw-stat strong{font-size:clamp(16px,2vw,32px)}
+@media(max-width:700px){
+ .aw-arena{border-radius:12px}
+ .aw-podium{gap:1%;padding:1%}
+ .aw-place-list{padding:4px}
+ .aw-members{gap:2px}
+ .aw-members .bd-person b{font-size:clamp(8px,2vw,12px);white-space:normal;overflow-wrap:anywhere}
+ .aw-group-3 .aw-members .bd-person b{font-size:clamp(7px,1.5vw,10px)}
+ .aw-place-1 .bd-person b{font-size:clamp(10px,2.5vw,16px)}
+ .aw-stat small{font-size:9px}
+ .aw-medal{letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){.aw-fly-inner,.aw-air{animation:none!important}}

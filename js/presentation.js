@@ -23,7 +23,105 @@ window.Presentation=(function presentationModule(){
   }).join('')+'</div>'
  }
  function rare(r){return Object.entries(r.predictionCategories).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total||b[1].total-a[1].total).slice(0,5).map(([id,n])=>'<p>'+E(Results.qs().find(q=>q.id===id)?.title)+' · '+n.correct+'/'+n.total+' acertos ('+pct(n.correct/n.total)+')</p>').join('')||'Nenhuma previsão avaliável.'}
- function award(a,step){return '<div class="bd-trophy">'+E(a.icon)+'</div><p class="bd-sub">'+E(a.description)+'</p>'+(step===0?'':!a.winners.length?blank():step===1?'<div class="bd-nominees'+(a.groupSize===3?' bd-award-trio':'')+'">'+a.nominees.map(x=>'<article>'+group(x.id)+'</article>').join('')+'</div>':'<div class="bd-champions'+(a.groupSize===3?' bd-award-trio'+(a.winners.length>1?' bd-award-tied':''):'')+'">'+a.winners.map(x=>'<article>'+group(x.id)+'</article>').join('')+'</div><h2 class="bd-gold">'+(a.winners.length>1?'Empate oficial':'Título conquistado')+'</h2>'+([0,1,2,10].includes(a.index)?'<p class="bd-sub">'+number(a.winners[0].score)+' · '+E(a.description)+'</p>':''))}
+ const awardMetrics=[
+  ['Vitórias','count'],['Aparições no Top 5','count'],['Segundos lugares','count'],
+  ['Desempenho negativo relativo','percent'],['Desempenho positivo relativo','percent'],
+  ['Aproveitamento','percent'],['Alinhamento com o grupo','percent'],['Impacto nos resultados','index'],
+  ['Benefício próprio normalizado','index'],['Distância da opinião coletiva','percent'],
+  ['Xingamentos diferentes','count'],['Concentração negativa','percent'],
+  ['Índice de apoio','index'],['Índice de divergência','index'],
+  ['Semelhança das respostas','percent'],['Semelhança das respostas','percent'],
+  ['Favorecimento recíproco','percent'],['Avaliação negativa recíproca','percent'],
+  ['Índice de rivalidade','index'],['Diferença de favorecimento','percent'],
+  ['Favorecimento entre os três','percent'],['Avaliação negativa entre os três','percent']
+ ];
+ function awardScore(a,x){
+  const [label,kind]=awardMetrics[a.index]||['Resultado','index'];
+  const score=(kind==='percent'?100*x.score:x.score).toLocaleString('pt-BR',{maximumFractionDigits:kind==='count'?0:6})+(kind==='percent'?'%':'');
+  return '<div class="aw-stat" title="'+E(label+' · '+String(x.score))+'"><strong>'+E(score)+'</strong><small>'+E(label)+'</small></div>';
+ }
+ function awardFlightPool(a){
+  const ranked=a.candidates.slice();
+  if((a.groupSize||1)===1){
+   const present=new Set(ranked.map(x=>x.id));
+   return ranked.concat(PARTICIPANTS.filter(p=>!present.has(p.id)).map(p=>({id:p.id,position:Infinity})));
+  }
+  return ranked.slice(0,12);
+ }
+ function awardSurvivors(a,step){
+  const pool=awardFlightPool(a),target=[12,8,5,3,2,1][Math.max(0,Math.min(5,step))];
+  const limit=Math.max(pool.filter(x=>x.position===1).length,Math.min(pool.length,Math.ceil(pool.length*target/12)));
+  return pool.slice(0,limit);
+ }
+ function awardHash(id,index){let h=2166136261^(index+1);for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+ function awardMembers(id){return '<div class="aw-members" style="--members:'+id.split('|').length+'">'+group(id)+'</div>'}
+ function award(a,step){
+  const header='<div class="aw-heading"><span class="aw-symbol">'+E(a.icon)+'</span><p>'+E(a.description)+'</p></div>';
+  if(!a.winners.length)return header+blank();
+  const size=a.groupSize||1,final=step>=5,pool=awardFlightPool(a);
+  const survivors=awardSurvivors(a,step);
+  let scene='';
+  if(final){
+   scene='<div class="aw-podium'+(a.winners.length>1?' aw-tied':'')+'">'+[2,1,3].map(pos=>{
+    const entries=a.candidates.filter(x=>x.position===pos);
+    return '<section class="aw-place aw-place-'+pos+'"><div class="aw-medal">'+(pos===1?(entries.length>1?'Empate oficial':'Título conquistado'):pos+'º lugar')+'</div><div class="aw-place-list">'+(entries.length?entries.map(x=>'<article class="aw-final-entry" data-award-id="'+E(x.id)+'">'+awardMembers(x.id)+awardScore(a,x)+'</article>').join(''):'<span class="aw-no-place">—</span>')+'</div></section>';
+   }).join('')+'</div>';
+  }else{
+   const active=survivors.slice().sort((x,y)=>awardHash(x.id,a.index)-awardHash(y.id,a.index)||x.id.localeCompare(y.id));
+   const n=active.length,cols=n>6?4:n>2?3:n,rows=Math.ceil(n/Math.max(1,cols));
+   const tile=n>8?21:n>6?23:n>3?29:n>2?31:42;
+   const face=n>8?22:n>6?30:n>3?35:n>2?47:57;
+   scene=active.map((x,i)=>{
+    const row=Math.floor(i/cols),col=i%cols,inRow=Math.min(cols,n-row*cols);
+    const left=50+(col-(inRow-1)/2)*(n>6?24:n>2?32:46);
+    const top=50+(row-(rows-1)/2)*(rows===3?30:40);
+    const hash=awardHash(x.id,a.index);
+    return '<article class="aw-flight-card" data-award-id="'+E(x.id)+'" style="left:'+left+'%;top:'+top+'%;--tile:'+tile+'%;--face:'+face+'cqh;--bob:'+(2.5+(hash%13)/10)+'s;--phase:-'+(hash%29)/10+'s"><div class="aw-fly-inner">'+awardMembers(x.id)+'</div></article>';
+   }).join('');
+  }
+  return header+'<div class="aw-arena aw-group-'+size+(final?' aw-finale':'')+'" data-award-step="'+step+'"><div class="aw-air" aria-hidden="true"></div><div class="aw-halo" aria-hidden="true"></div>'+scene+'</div><div class="aw-caption" aria-live="polite">'+(final?(a.winners.length>1?a.winners.length+' vencedores empatados':'Resultado oficial'):(survivors.length+' de '+pool.length+' '+(size===1?'integrantes':size===2?'duplas finalistas':'trios finalistas')+' na disputa'))+'</div>';
+ }
+ function awardEnter(host){
+  if(reduced())return 0;
+  const nodes=[...host.querySelectorAll('.aw-flight-card')];if(!nodes.length)return 0;
+  nodes.forEach((el,i)=>el.animate([{transform:'translateY(70px) scale(.84)',opacity:0},{transform:'none',opacity:1}],{duration:650,delay:(i%4)*70,easing:'cubic-bezier(.18,.75,.23,1)',fill:'both'}));
+  return 870;
+ }
+ function awardTransition(host,nextHost,step,forward){
+  const oldArena=host.querySelector('.aw-arena'),oldNodes=new Map();
+  if(forward&&!reduced()&&oldArena)for(const el of oldArena.querySelectorAll('.aw-flight-card'))oldNodes.set(el.dataset.awardId,{node:el.cloneNode(true),rect:el.getBoundingClientRect()});
+  host.replaceChildren(...nextHost.childNodes);
+  const arena=host.querySelector('.aw-arena');if(!arena||!oldNodes.size)return 0;
+  const final=step>=5,rect=arena.getBoundingClientRect();
+  const newNodes=[...arena.querySelectorAll(final?'.aw-place-1 [data-award-id]':'.aw-flight-card')],survivors=new Set(newNodes.map(el=>el.dataset.awardId));
+  const duration=final?880:740;
+  for(const el of newNodes){
+   const old=oldNodes.get(el.dataset.awardId);
+   if(!old){el.animate([{opacity:0,transform:'translateY(35px) scale(.85)'},{opacity:1,transform:'none'}],{duration:620,easing:'ease-out',fill:'both'});continue}
+   const now=el.getBoundingClientRect();
+   const dx=old.rect.left+old.rect.width/2-now.left-now.width/2,dy=old.rect.top+old.rect.height/2-now.top-now.height/2;
+   const scale=Math.max(.28,Math.min(2,old.rect.width/Math.max(1,now.width)));
+   el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},{transform:'translateY(-12px) scale(1.035)',offset:.76},{transform:'none'}],{duration,easing:'cubic-bezier(.18,.72,.2,1)',fill:'both'});
+  }
+  for(const [id,old] of oldNodes){
+   if(survivors.has(id))continue;
+   const el=old.node;el.removeAttribute('data-award-id');el.setAttribute('aria-hidden','true');el.classList.add('aw-falling');
+   Object.assign(el.style,{left:(old.rect.left-rect.left)+'px',top:(old.rect.top-rect.top)+'px',width:old.rect.width+'px',height:old.rect.height+'px',translate:'none'});
+   arena.append(el);
+   const drop=el.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY('+Math.max(120,rect.height*.34)+'px) scale(.84)',opacity:0}],{duration:660,easing:'cubic-bezier(.45,.1,.75,.45)',fill:'both'});
+   drop.onfinish=()=>el.remove();
+  }
+  arena.querySelector('.aw-air')?.animate([{opacity:.35,transform:'translateY(-18px)'},{opacity:.85,offset:.35},{opacity:.25,transform:'translateY(60px)'}],{duration,easing:'ease-out'});
+  if(final){
+   const champion=arena.querySelector('.aw-place-1');
+   champion?.querySelector('.aw-medal')?.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{delay:650,duration:420,fill:'both'});
+   champion?.querySelectorAll('.aw-stat').forEach(el=>el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{delay:700,duration:420,fill:'both'}));
+   arena.querySelector('.aw-halo')?.animate([{opacity:0,transform:'scale(.65)'},{opacity:.85,transform:'scale(1.12)',offset:.45},{opacity:.5,transform:'scale(1)'}],{delay:540,duration:820,fill:'both'});
+   arena.querySelectorAll('.aw-place-2,.aw-place-3').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(25px) scale(.9)'},{opacity:1,transform:'none'}],{delay:1180+i*90,duration:500,easing:'ease-out',fill:'both'}));
+   return 1780;
+  }
+  return duration;
+ }
  const relLabels=['Maior sintonia','Menor sintonia','Quem mais você favoreceu','Quem mais te favoreceu','Seu maior hater','Quem menos te favoreceu','Maior rival','Pessoa mais ignorada'];
  const relTone=['good','bad','good','good','bad','bad','rival','muted'];
  const relValue=(x,i)=>i===6?number(x.score)+' índice':i>=2&&i<=5?number(x.score)+' pts':pct(x.score);
@@ -224,16 +322,17 @@ window.Presentation=(function presentationModule(){
  }
 
  function start(root,r,awards,onExit,demo){
- const Q=Results.qs(),slides=[{type:'intro',title:'THE BIG DAY',max:1},...Q.filter(q=>q.type!=='special').flatMap(q=>q.type==='tier'&&!q.private?[{type:'tier',title:q.title,q,max:8},...['positive','negative'].map((sign,i)=>({type:'tierResult',title:tierTitles[q.id]?.[i]||q.title+' — '+(i?'negativa':'positiva'),q,sign,rows:tierRows(r,q,sign),max:0}))]:[{type:q.type,title:q.title,q,max:q.private?0:4}]),...Q.filter(q=>q.type==='special').flatMap(q=>[{type:'special',title:q.title,q,max:({investment:5,predictions:2,labels:Special.roles.labels.length,perfect:10})[q.mode]||Special.roles[q.mode].length*(['family','company'].includes(q.mode)?2:1)},...(q.mode==='family'?familySlides(r,q):[])]),...awards.awards.map(a=>({type:'award',title:a.title,a,max:2})),...PARTICIPANTS.map(p=>({type:'card',title:p.name,c:awards.cards[p.id],max:10})),{type:'end',title:'THE BIG DAY',max:0}];
+ const Q=Results.qs(),slides=[{type:'intro',title:'THE BIG DAY',max:1},...Q.filter(q=>q.type!=='special').flatMap(q=>q.type==='tier'&&!q.private?[{type:'tier',title:q.title,q,max:8},...['positive','negative'].map((sign,i)=>({type:'tierResult',title:tierTitles[q.id]?.[i]||q.title+' — '+(i?'negativa':'positiva'),q,sign,rows:tierRows(r,q,sign),max:0}))]:[{type:q.type,title:q.title,q,max:q.private?0:4}]),...Q.filter(q=>q.type==='special').flatMap(q=>[{type:'special',title:q.title,q,max:({investment:5,predictions:2,labels:Special.roles.labels.length,perfect:10})[q.mode]||Special.roles[q.mode].length*(['family','company'].includes(q.mode)?2:1)},...(q.mode==='family'?familySlides(r,q):[])]),...awards.awards.map(a=>({type:'award',title:a.title,a,max:a.winners.length?5:0})),...PARTICIPANTS.map(p=>({type:'card',title:p.name,c:awards.cards[p.id],max:10})),{type:'end',title:'THE BIG DAY',max:0}];
  let index=0,step=0,nav=false,locked=false,lastIndex=-1,lastStep=0,dynamic=null,timer=0;const previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
  function render(){const s=slides[index],fresh=lastIndex!==index,forward=!fresh&&step===lastStep+1;let html='';if(s.type==='intro')html='<div class="bd-opening"><div class="bd-year">2026</div><h1>THE<br>BIG DAY</h1><p> A GRANDE NOITE DA CALL </p>'+(step?'<div class="bd-stats">'+badge('Participantes',r.stats.participants)+badge('Respostas',r.stats.questions)+badge('Votos / avaliações',r.stats.votes)+badge('Poderes',r.stats.powers)+badge('Previsões',r.stats.predictions)+badge('Investimentos',money(r.stats.money))+'</div>':'')+'</div>';else if(s.type==='end')html='<div class="bd-opening"><h1>THE BIG DAY<br>2026</h1><p>Obrigado por fazer parte desta história.</p><div class="bd-nominees">'+PARTICIPANTS.map(p=>avatar(p.id)).join('')+'</div><p>ATÉ A PRÓXIMA · MEGA FORMS</p></div>';else if(s.type==='normal'&&s.q.private)html='<div class="bd-empty">Categoria reservada — disponível apenas ao administrador.</div>';else if(s.type==='tierResult')html=details(s.rows,'tier',r.powerUsage[s.q.id]);else if(s.type==='normal'||s.type==='tier'||['investment','labels'].includes(s.q?.mode))html='';else if(s.type==='special')html=special(r,s.q,step);else if(s.type==='award')html=award(s.a,step);else html=card(s.c,step,r);
  const markup='<div class="bd-stage act-'+s.type+'"><div class="bd-glow"></div><header><span>THE BIG DAY / 2026</span><span>'+ (demo?'SIMULAÇÃO · ':'')+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></header><main class="bd-slide">'+(['intro','end','card'].includes(s.type)?'':'<div class="bd-kicker">'+({normal:'CATEGORIA',tier:'TIER LIST',tierResult:'TIER LIST · RESULTADOS',special:'ESPECIAL',award:'SECRET AWARDS',card:'FICHA INDIVIDUAL'})[s.type]+'</div><h1>'+E(s.title)+'</h1>')+'<div class="bd-content">'+html+'</div></main><footer><div class="bd-progress"><i style="width:'+100*(index+(step/(s.max+1)))/slides.length+'%"></i></div><div class="bd-controls"><button data-c="back">←</button><button data-c="next">Revelar →</button><button data-c="all">'+(s.type==='card'?'Ficha completa':'Tudo')+'</button>'+(s.type==='card'&&step===10?'<button data-c="download">Salvar ficha PNG</button>':'')+'<button data-c="prevcat">Categoria −</button><button data-c="nextcat">Categoria +</button><button data-c="nav">Navegar</button><button data-c="full">Tela cheia</button><button data-c="restart">Reiniciar</button><button data-c="exit">Sair</button></div></footer>'+(nav?'<div class="bd-nav"><label>Ir para categoria <select id="bd-jump">'+slides.map((s,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+(i+1)+' · '+E(s.title)+'</option>').join('')+'</select></label></div>':'')+'</div>';
 
  const template=document.createElement('template');template.innerHTML=markup;const nextStage=template.content.firstElementChild;let delay=0;
- if(fresh){root.replaceChildren(nextStage);const host=root.querySelector('.bd-content');dynamic=initDynamic(host,s,r);if(dynamic)for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false);if(s.type==='card')delay=animateProfile(host,step,0,true);else if(['normal','tier','special'].includes(s.type)&&step===0)delay=titleEntrance(nextStage)}
+ if(fresh){root.replaceChildren(nextStage);const host=root.querySelector('.bd-content');dynamic=initDynamic(host,s,r);if(dynamic)for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false);if(s.type==='award'&&step===0)delay=awardEnter(host);else if(s.type==='card')delay=animateProfile(host,step,0,true);else if(['normal','tier','special'].includes(s.type)&&step===0)delay=titleEntrance(nextStage)}
  else {
   const stage=root.firstElementChild,host=stage.querySelector('.bd-content');const nextHost=nextStage.querySelector('.bd-content');
   if(dynamic){if(forward)delay=dynamicStep(host,dynamic,step,true);else if(step!==lastStep){host.replaceChildren();dynamic=initDynamic(host,s,r);for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false)}}
+  else if(s.type==='award'){if(step!==lastStep)delay=awardTransition(host,nextHost,step,forward)}
   else if(s.type!=='tierResult'){reconcile(host,nextHost);if(s.type==='card'&&forward)delay=animateProfile(host,step,lastStep,false);if(forward&&['family','company'].includes(s.q?.mode)&&s.type==='special'&&!reduced()){const slot=host.querySelector('[data-reveal="'+step+'"]');slot?.animate([{opacity:.25,transform:'scale(.86)',filter:'brightness(1.6)'},{opacity:1,transform:'scale(1.05)',offset:.65,filter:'brightness(1.15)'},{opacity:1,transform:'none',filter:'brightness(1)'}],{duration:460,easing:'ease-out'});delay=460}}
   reconcile(stage.querySelector('footer'),nextStage.querySelector('footer'));
   const oldNav=stage.querySelector('.bd-nav'),newNav=nextStage.querySelector('.bd-nav');if(oldNav&&newNav)reconcile(oldNav,newNav);else if(oldNav)oldNav.remove();else if(newNav)stage.append(newNav);

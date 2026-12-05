@@ -408,3 +408,46 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
 .aw-weight-row strong{color:#f5d58f;font-variant-numeric:tabular-nums}
 .aw-info-note{font-size:.8em;color:#d1b7ad;margin:20px 0 0;line-height:1.5}
 @media(max-width:600px){.aw-info-body{grid-template-columns:1fr;gap:18px}.aw-weight-pie{max-width:160px}.aw-info-label{display:none}}
+
+/* Final presentation: chapter entrances, continuous flight and legendary cards. */
+.act-award .bd-slide,.act-card .bd-slide{animation:none}
+.act-award .bd-slide>h1,.act-card .pf-header>.bd-person b{position:relative;z-index:6;transform-origin:center}
+.act-card .pf-header>.bd-person b{display:block}
+.act-legendary{background:radial-gradient(ellipse at 50% 22%,#694417,#28121a 47%,#090507 85%)}
+.bd-section-cover{position:absolute;inset:0;z-index:24;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,1.4vh,18px);padding:5vw;pointer-events:none;background:radial-gradient(ellipse at center,#51272a,#13090e 70%);box-sizing:border-box}
+.bd-section-cover.section-legendary{background:radial-gradient(ellipse at center,#624319,#150c0b 70%)}
+.bd-section-cover.section-profiles{background:radial-gradient(ellipse at center,#4b1729,#120910 70%)}
+.bd-section-cover>span{font-size:clamp(44px,9vh,100px);color:var(--bd-gold);line-height:1;text-shadow:0 0 42px #e8ba6160}
+.bd-section-cover>small{color:#e3c7af;letter-spacing:.25em;font-size:clamp(10px,1vw,15px)}
+.bd-section-cover>strong{font-size:clamp(28px,min(6vw,10vh),92px);line-height:1.05;color:#ffebc8;letter-spacing:-.025em}
+.bd-section-cover>p{margin:0;color:#e4bdad;font-size:clamp(12px,1.5vw,23px)}
+.aw-arena:not(.aw-finale){overflow:visible;border-color:transparent;background:radial-gradient(ellipse at 50% 56%,#a7602920,transparent 70%)}
+.aw-air{inset:-4% 0;mask-image:radial-gradient(ellipse,#000 8%,transparent 73%)}
+.aw-flight-card{width:min(var(--tile),var(--face));transform-origin:center}
+.aw-group-2 .aw-flight-card{width:min(var(--tile),calc(var(--face)*1.55))}
+.aw-group-3 .aw-flight-card{width:min(var(--tile),calc(var(--face)*2))}
+.aw-flight-card .aw-fly-inner,.aw-group-2 .aw-flight-card .aw-fly-inner,.aw-group-3 .aw-flight-card .aw-fly-inner{width:100%;padding:0;will-change:auto}
+.aw-fly-inner::after{top:82%;left:36%;width:28%;height:28%;background:linear-gradient(#ffc97733,transparent);filter:blur(9px);transform:none;opacity:.6}
+@keyframes aw-float{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}
+.aw-members .bd-person img{box-sizing:border-box;display:block;image-rendering:auto}
+.aw-flight-card .bd-person img,.aw-falling .bd-person img{border-width:clamp(1px,.16vw,2px);box-shadow:0 0 12px #f9a84430,0 6px 17px #09040680}
+.aw-flight-card .bd-person b,.aw-falling .bd-person b{font-size:clamp(7px,1vw,16px);white-space:normal;overflow-wrap:anywhere}
+.aw-group-2 .aw-flight-card .bd-person b,.aw-group-3 .aw-flight-card .bd-person b{font-size:clamp(6px,.8vw,13px)}
+.aw-falling{position:absolute;display:block;z-index:3;pointer-events:none;transform-origin:center}
+.aw-falling .aw-fly-inner{width:100%;height:auto;padding:0;animation:none!important;will-change:auto;filter:none}
+.aw-falling .aw-fly-inner::after{display:none}
+.aw-finale{overflow:visible}
+.aw-place-list{box-sizing:border-box;padding:clamp(8px,1.5vh,16px)}
+.pf-awards article.pf-secret{background:linear-gradient(140deg,#44222f,#23131d);border-color:#b9759a45}
+.pf-awards article.pf-legendary{background:linear-gradient(125deg,#72501d,#422719 55%,#2b1821);border-color:#efc66dba;box-shadow:inset 0 0 0 1px #f6d58518,0 3px 14px #c78c2824}
+.pf-awards article.pf-legendary b{color:#ffe4a8}
+.pf-awards article.pf-legendary>span{color:#ffe6a5;text-shadow:0 0 10px #f0bb5a70}
+.aw-info-body .aw-weight-pie{width:100%;max-width:300px;aspect-ratio:auto;border-radius:0;box-shadow:none;background:none;align-self:center;min-width:0;overflow:visible}
+.aw-info-body .aw-weight-pie svg{display:block;width:100%;max-height:none;flex:none;overflow:visible}
+.aw-weight-pie .bd-pie-tip{white-space:normal;max-width:100%;box-sizing:border-box}
+@media(max-width:700px){
+ .aw-flight-card .bd-person b,.aw-falling .bd-person b{font-size:clamp(6px,1.7vw,11px)}
+ .aw-group-2 .aw-flight-card .bd-person b,.aw-group-3 .aw-flight-card .bd-person b{font-size:clamp(5px,1.2vw,9px)}
+ .aw-flight-card .aw-members,.aw-falling .aw-members{gap:1px}
+ .aw-info-body .aw-weight-pie{max-width:220px;margin:auto}
+}

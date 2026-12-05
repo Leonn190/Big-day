@@ -68,8 +68,13 @@ window.Presentation=(function presentationModule(){
  function awardInfoDialog(a){
   const colors=['#e7b85e','#e16673','#63b7d6','#80c99a','#a995e5','#e89b65','#d77eb7','#a8bd70','#7f9be7','#cbb7a8'];
   const items=a.criteria.map((c,i)=>({...c,color:colors[i%colors.length],ratio:c.weight/a.totalWeight}));
-  let start=0;const stops=items.map(c=>{const end=start+c.ratio*100,stop=c.color+' '+start+'% '+end+'%';start=end;return stop});
-  return '<div class="aw-info-top"><div><small>TÍTULO LENDÁRIO</small><h2>'+E(a.icon)+' '+E(a.title)+'</h2><p>'+E(a.description)+'</p></div><button type="button" data-award-close aria-label="Fechar">✕</button></div><div class="aw-info-body"><div class="aw-weight-pie" role="img" aria-label="Gráfico de pizza dos pesos dos critérios" style="background:conic-gradient('+stops.join(',')+')"></div><div class="aw-weight-list">'+items.map(c=>'<div class="aw-weight-row"><i style="background:'+c.color+'"></i><div><b>'+E(c.label)+'</b><small>'+(c.direction==='up'?'↑ Mais pontos favorecem':'↓ Menos pontos favorecem')+' · peso '+number(c.weight)+'</small></div><strong>'+pct(c.ratio)+'</strong></div>').join('')+'</div></div><p class="aw-info-note">Cada categoria é normalizada entre 0 e 100% antes da média ponderada. As fatias mostram o peso máximo de cada critério, não a contribuição de um integrante específico. Sem dados ou sem diferença, o critério é neutro.</p>';
+  let angle=-Math.PI/2;
+  const slices=items.filter(c=>c.ratio>0).map(c=>{
+   const tip=c.label+' · '+number(c.weight)+' · '+pct(c.ratio);
+   const attrs=' fill="'+c.color+'" tabindex="0" aria-label="'+E(tip)+'" data-tip="'+E(tip)+'" data-label="'+E(c.label)+'" data-value="'+c.weight+'" data-ratio="'+c.ratio+'" data-unit="peso"';
+   const shape=pieSlice(angle,c.ratio,attrs);angle+=c.ratio*Math.PI*2;return shape;
+  }).join('');
+  return '<div class="aw-info-top"><div><small>TÍTULO LENDÁRIO</small><h2>'+E(a.icon)+' '+E(a.title)+'</h2><p>'+E(a.description)+'</p></div><button type="button" data-award-close aria-label="Fechar">✕</button></div><div class="aw-info-body"><section class="bd-pie aw-weight-pie"><svg viewBox="0 0 200 200" role="group" aria-label="Distribuição dos pesos dos critérios">'+slices+'</svg><div class="bd-pie-tip" role="status"></div></section><div class="aw-weight-list">'+items.map(c=>'<div class="aw-weight-row"><i style="background:'+c.color+'"></i><div><b>'+E(c.label)+'</b><small>'+(c.direction==='up'?'↑ Mais pontos favorecem':'↓ Menos pontos favorecem')+' · peso '+number(c.weight)+'</small></div><strong>'+pct(c.ratio)+'</strong></div>').join('')+'</div></div><p class="aw-info-note">Cada categoria é normalizada entre 0 e 100% antes da média ponderada. As fatias mostram o peso máximo de cada critério, não a contribuição de um integrante específico. Sem dados ou sem diferença, o critério é neutro.</p>';
  }
  function award(a,step){
   const header='<div class="aw-heading"><span class="aw-symbol">'+E(a.icon)+'</span><p>'+E(a.description)+'</p>'+awardInfoButton(a)+'</div>';
@@ -85,50 +90,50 @@ window.Presentation=(function presentationModule(){
    }).join('')+'</div>';
   }else{
    const active=survivors.slice().sort((x,y)=>awardHash(x.id,a.index)-awardHash(y.id,a.index)||x.id.localeCompare(y.id));
-   const n=active.length,cols=n>6?4:n>2?3:n,rows=Math.ceil(n/Math.max(1,cols));
-   const tile=n>8?21:n>6?23:n>3?29:n>2?31:42;
-   const face=n>8?22:n>6?30:n>3?35:n>2?47:57;
+   const n=active.length,spacing=Math.min(30,92/Math.max(1,n)),tile=Math.min(42,spacing*.86);
+   const face=[15,23,32,42,51][Math.min(4,step)];
    scene=active.map((x,i)=>{
-    const row=Math.floor(i/cols),col=i%cols,inRow=Math.min(cols,n-row*cols);
-    const left=50+(col-(inRow-1)/2)*(n>6?24:n>2?32:46);
-    const top=50+(row-(rows-1)/2)*(rows===3?30:40);
+    const left=50+(i-(n-1)/2)*spacing,top=55-step*2;
     const hash=awardHash(x.id,a.index);
-    return '<article class="aw-flight-card" data-award-id="'+E(x.id)+'" style="left:'+left+'%;top:'+top+'%;--tile:'+tile+'%;--face:'+face+'cqh;--bob:'+(2.5+(hash%13)/10)+'s;--phase:-'+(hash%29)/10+'s"><div class="aw-fly-inner">'+awardMembers(x.id)+'</div></article>';
+    return '<article class="aw-flight-card" data-award-id="'+E(x.id)+'" style="left:'+left+'%;top:'+top+'%;--tile:'+tile+'cqw;--face:'+face+'cqh;--bob:'+(2.8+(hash%13)/10)+'s;--phase:-'+(hash%29)/10+'s"><div class="aw-fly-inner">'+awardMembers(x.id)+'</div></article>';
    }).join('');
   }
   return header+'<div class="aw-arena aw-group-'+size+(final?' aw-finale':'')+'" data-award-step="'+step+'"><div class="aw-air" aria-hidden="true"></div><div class="aw-halo" aria-hidden="true"></div>'+scene+'</div><div class="aw-caption" aria-live="polite">'+(final?(a.winners.length>1?a.winners.length+' vencedores empatados':'Resultado oficial'):(survivors.length+' de '+pool.length+' '+(size===1?'integrantes':size===2?'duplas finalistas':'trios finalistas')+' na disputa'))+'</div>';
  }
- function awardEnter(host){
+ function awardEnter(host,wait=0){
   if(reduced())return 0;
   const nodes=[...host.querySelectorAll('.aw-flight-card')];if(!nodes.length)return 0;
-  nodes.forEach((el,i)=>el.animate([{transform:'translateY(70px) scale(.84)',opacity:0},{transform:'none',opacity:1}],{duration:650,delay:(i%4)*70,easing:'cubic-bezier(.18,.75,.23,1)',fill:'both'}));
-  return 870;
+  nodes.forEach((el,i)=>el.animate([{transform:'translateY(45px) scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:540,delay:wait+Math.min(i,8)*28,easing:'cubic-bezier(.18,.75,.23,1)',fill:'both'}));
+  return wait+770;
  }
  function awardTransition(host,nextHost,step,forward){
   const oldArena=host.querySelector('.aw-arena'),oldNodes=new Map();
-  if(forward&&!reduced()&&oldArena)for(const el of oldArena.querySelectorAll('.aw-flight-card'))oldNodes.set(el.dataset.awardId,{node:el.cloneNode(true),rect:el.getBoundingClientRect()});
+  if(forward&&!reduced()&&oldArena)for(const el of oldArena.querySelectorAll('.aw-flight-card')){
+   const visual=el.querySelector('.aw-fly-inner'),rect=visual.getBoundingClientRect();
+   oldNodes.set(el.dataset.awardId,{node:visual.cloneNode(true),rect});
+  }
   host.replaceChildren(...nextHost.childNodes);
   const arena=host.querySelector('.aw-arena');if(!arena||!oldNodes.size)return 0;
   const final=step>=5,rect=arena.getBoundingClientRect();
   const newNodes=[...arena.querySelectorAll(final?'.aw-place-1 [data-award-id]':'.aw-flight-card')],survivors=new Set(newNodes.map(el=>el.dataset.awardId));
-  const duration=final?880:740;
+  const duration=final?900:820;
   for(const el of newNodes){
-   const old=oldNodes.get(el.dataset.awardId);
-   if(!old){el.animate([{opacity:0,transform:'translateY(35px) scale(.85)'},{opacity:1,transform:'none'}],{duration:620,easing:'ease-out',fill:'both'});continue}
-   const now=el.getBoundingClientRect();
+   const old=oldNodes.get(el.dataset.awardId),visual=el.querySelector(final?'.aw-members':'.aw-fly-inner'),target=final?visual:el;
+   if(!old){target.animate([{opacity:0,transform:'translateY(24px) scale(.9)'},{opacity:1,transform:'none'}],{duration:620,easing:'ease-out',fill:'both'});continue}
+   const now=visual.getBoundingClientRect();
    const dx=old.rect.left+old.rect.width/2-now.left-now.width/2,dy=old.rect.top+old.rect.height/2-now.top-now.height/2;
-   const scale=Math.max(.28,Math.min(2,old.rect.width/Math.max(1,now.width)));
-   el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},{transform:'translateY(-12px) scale(1.035)',offset:.76},{transform:'none'}],{duration,easing:'cubic-bezier(.18,.72,.2,1)',fill:'both'});
+   const scale=old.rect.width/Math.max(1,now.width);
+   target.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},{transform:'translateY(-22px) scale(1.015)',offset:.78},{transform:'none'}],{duration,easing:'cubic-bezier(.23,.65,.25,1)',fill:'both'});
   }
   for(const [id,old] of oldNodes){
    if(survivors.has(id))continue;
-   const el=old.node;el.removeAttribute('data-award-id');el.setAttribute('aria-hidden','true');el.classList.add('aw-falling');
-   Object.assign(el.style,{left:(old.rect.left-rect.left)+'px',top:(old.rect.top-rect.top)+'px',width:old.rect.width+'px',height:old.rect.height+'px',translate:'none'});
+   const el=document.createElement('div');el.className='aw-falling';el.setAttribute('aria-hidden','true');el.append(old.node);
+   Object.assign(el.style,{left:(old.rect.left-rect.left)+'px',top:(old.rect.top-rect.top)+'px',width:old.rect.width+'px',height:old.rect.height+'px'});
    arena.append(el);
-   const drop=el.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY('+Math.max(120,rect.height*.34)+'px) scale(.84)',opacity:0}],{duration:660,easing:'cubic-bezier(.45,.1,.75,.45)',fill:'both'});
-   drop.onfinish=()=>el.remove();
+   const drop=el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY('+Math.max(24,rect.height*.07)+'px)',opacity:.95,offset:.24},{transform:'translateY('+Math.max(80,rect.height*.29)+'px)',opacity:0}],{duration:720,easing:'cubic-bezier(.35,.05,.75,.65)',fill:'both'});
+   drop.finished.then(()=>el.remove(),()=>el.remove());
   }
-  arena.querySelector('.aw-air')?.animate([{opacity:.35,transform:'translateY(-18px)'},{opacity:.85,offset:.35},{opacity:.25,transform:'translateY(60px)'}],{duration,easing:'ease-out'});
+  arena.querySelector('.aw-air')?.animate([{opacity:.35,transform:'translateY(-28px) scale(1)'},{opacity:.65,offset:.4},{opacity:.25,transform:'translateY(65px) scale(1.08)'}],{duration,easing:'ease-out'});
   if(final){
    const champion=arena.querySelector('.aw-place-1');
    champion?.querySelector('.aw-medal')?.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{delay:650,duration:420,fill:'both'});
@@ -146,7 +151,7 @@ window.Presentation=(function presentationModule(){
  const pages=['ESTATÍSTICAS','CONQUISTAS E DESTAQUES','RELAÇÕES','XINGAMENTOS','FICHA COMPLETA'];
  const statRows=c=>['all','positive','negative'].map((key,i)=>({key,label:['Geral','Positivas','Negativas'][i],values:[...c.stat[key],c.participation[key]]}));
  function profileStats(c,shown){return '<div class="pf-stats"><div class="pf-stat-grid'+(shown?'':' waiting')+'"><div></div>'+['Vitórias','Pódios','Top 5','Participação'].map((x,i)=>'<div class="pf-stat-head tone-'+i+'"><span>'+['♛','◆','★','◉'][i]+'</span>'+x+'</div>').join('')+statRows(c).map(row=>'<div class="pf-stat-row '+row.key+'"><strong>'+row.label+'</strong>'+row.values.map((v,i)=>'<div><b'+(shown&&v!==null?' data-count="'+v+'" data-format="'+'int'+'"':'')+'>'+(shown?(v===null?'—':number(v)):'—')+'</b></div>').join('')+'</div>').join('')+'</div><p class="pf-note">Participação: soma dos pontos recebidos nas perguntas normais, incluindo poderes.</p></div>'}
- function profileTitles(c){return '<div class="pf-awards '+(c.titles.length>12?'dense':c.titles.length>6?'compact':'')+'">'+(c.titles.length?c.titles.map(t=>'<article><span>'+E(t.icon)+'</span><div><b>'+E(t.title)+'</b>'+(awardPartners(t)?'<small>com '+E(awardPartners(t))+'</small>':'')+'</div>'+awardInfoButton(t)+'</article>').join(''):'<p class="pf-empty">Nenhum título conquistado</p>')+'</div>'}
+ function profileTitles(c){return '<div class="pf-awards '+(c.titles.length>12?'dense':c.titles.length>6?'compact':'')+'">'+(c.titles.length?c.titles.map(t=>'<article class="'+(t.legendary?'pf-legendary':'pf-secret')+'"><span>'+E(t.icon)+'</span><div><b>'+E(t.title)+'</b>'+(awardPartners(t)?'<small>com '+E(awardPartners(t))+'</small>':'')+'</div>'+awardInfoButton(t)+'</article>').join(''):'<p class="pf-empty">Nenhum título conquistado</p>')+'</div>'}
  function profileHighlights(c){return '<div class="pf-highlights">'+(c.most.length?c.most.map(x=>'<article class="'+E(Results.category(x.q))+'"><strong class="pf-place p'+x.row.position+'">'+x.row.position+'º</strong><b>'+E(x.q.title)+'</b><div class="pf-score"><b>'+number(x.row.score)+'</b><small>pts</small></div></article>').join(''):'<p class="pf-empty">Sem categorias avaliáveis</p>')+'</div>'}
  function profileRelations(c,reveal){return '<div class="pf-relations">'+relLabels.map((label,i)=>{const xs=c.relationships[i]||[],shown=i<reveal;return '<article class="pf-relation '+relTone[i]+(shown?' shown':' pending')+'"><h3>'+label+'</h3>'+(shown?(xs.length?'<div class="pf-rel-people'+(xs.length>2?' many':'')+'" style="--people:'+Math.min(5,xs.length)+'">'+xs.map(x=>avatar(x.id)).join('')+'</div><strong class="pf-rel-score">'+relValue(xs[0],i)+'</strong>'+(xs.length>1?'<small>Empate</small>':''):'<div class="pf-question">—</div><small>Sem dados suficientes</small>'):'<div class="pf-question">?</div><small>À espera da revelação</small>')+'</article>'}).join('')+'</div>'}
  function labelScore(groups,label,id){return groups[label]?.[id]||0}
@@ -155,10 +160,10 @@ window.Presentation=(function presentationModule(){
  const panel=(title,body,extra='')=>'<section class="pf-panel '+extra+'"><h2>'+title+'</h2>'+body+'</section>';
  function card(c,step,r){const phase=phaseOf(step),reveal=Math.max(0,Math.min(8,(step-4)*2));let body='';
   if(phase===0)body=panel('Desempenho nas categorias',profileStats(c,step>=1),'pf-stat-panel');
-  if(phase===1)body='<div class="pf-achievements">'+panel('Secret Awards',profileTitles(c))+panel('Categorias de destaque',step>=3?profileHighlights(c):'<div class="pf-empty pf-await"><strong>?</strong><small>Próxima revelação</small></div>','pf-highlight-panel')+'</div>';
+  if(phase===1)body='<div class="pf-achievements">'+panel('Títulos conquistados',profileTitles(c))+panel('Categorias de destaque',step>=3?profileHighlights(c):'<div class="pf-empty pf-await"><strong>?</strong><small>Próxima revelação</small></div>','pf-highlight-panel')+'</div>';
   if(phase===2)body=profileRelations(c,reveal);
   if(phase===3)body=panel('Xingamentos recebidos',profileLabels(c,r),'pf-label-panel');
-  if(phase===4)body='<div class="pf-summary">'+panel('Estatísticas',profileStats(c,true),'pf-s-stats')+panel('Relações',profileRelations(c,8),'pf-s-relations')+panel('Secret Awards',profileTitles(c),'pf-s-titles')+panel('Categorias de destaque',profileHighlights(c),'pf-s-highlights')+panel('Xingamentos recebidos',profileLabels(c,r),'pf-s-labels')+'</div>';
+  if(phase===4)body='<div class="pf-summary">'+panel('Estatísticas',profileStats(c,true),'pf-s-stats')+panel('Relações',profileRelations(c,8),'pf-s-relations')+panel('Títulos conquistados',profileTitles(c),'pf-s-titles')+panel('Categorias de destaque',profileHighlights(c),'pf-s-highlights')+panel('Xingamentos recebidos',profileLabels(c,r),'pf-s-labels')+'</div>';
   return '<div class="pf-shell"><div class="pf-header">'+avatar(c.id)+'<div class="pf-page"><span>FICHA INDIVIDUAL</span><strong>'+pages[phase]+'</strong><div class="pf-dots">'+pages.map((_,i)=>'<i class="'+(i<=phase?'on':'')+'"></i>').join('')+'</div></div></div><div class="pf-body phase-'+phase+'">'+body+'</div></div>'
  }
  function animateProfile(host,step,old,fresh){if(reduced())return 0;const body=host.querySelector('.pf-body');
@@ -181,7 +186,7 @@ window.Presentation=(function presentationModule(){
   txt('THE BIG DAY / 2026',35,40,22,muted,800);photo(c.id,810,18,96);txt(person(c.id)?.name||c.id,926,78,48,ink,800,740);
   pane(30,140,910,290,'ESTATÍSTICAS');const cols=[245,410,575,740];['Vitórias','Pódios','Top 5','Participação'].forEach((v,i)=>txt(v,cols[i],218,23,muted));statRows(c).forEach((row,i)=>{const y=272+i*51,col=['#fff0f3','#79e1a3','#ff8195'][i];txt(row.label,55,y,27,col,800);row.values.forEach((v,j)=>txt(v===null?'—':number(v),cols[j],y,33,col,800))});txt('Participação: pontos recebidos nas perguntas normais.',55,410,18,muted);
   pane(960,140,930,290,'RELAÇÕES');relLabels.forEach((label,i)=>{const x=975+(i%4)*225,y=182+Math.floor(i/4)*116,xs=c.relationships[i]||[];box(x,y,216,108,'#382129');txt(label,x+8,y+20,16,muted,700,200);if(!xs.length){txt('Sem dados',x+8,y+61,20,muted);return}const count=xs.length,ncol=count>4?5:Math.max(1,count),cell=Math.floor(198/ncol),n=count>4?17:Math.min(36,cell-3);xs.forEach((v,j)=>{const px=x+8+(j%ncol)*cell,py=y+25+Math.floor(j/ncol)*30;photo(v.id,px,py,n);txt(person(v.id)?.name||v.id,px,py+n+10,count>4?9:12,ink,700,cell-2)});txt(relValue(xs[0],i),x+8,y+100,14,relTone[i]==='bad'?'#f58294':'#78d99d',700,200)});
-  pane(30,450,445,600,'SECRET AWARDS');const count=c.titles.length,ac=count>8?2:1,ar=Math.max(1,Math.ceil(count/ac)),ah=count>16?42:count>8?55:64,aw=405/ac;const ay=500+Math.max(0,(530-ar*ah)/2);if(!count)txt('Nenhum título conquistado',50,530,24,muted,600,405);c.titles.forEach((v,i)=>{const x=50+(i%ac)*aw,y=ay+Math.floor(i/ac)*ah;box(x,y,aw-6,ah-5,'#38252b');txt(v.icon+' '+v.title,x+8,y+Math.min(28,ah*.48),count>8?18:22,gold,700,aw-20);if(awardPartners(v))txt('com '+awardPartners(v),x+8,y+Math.min(48,ah*.82),count>8?13:16,muted,500,aw-20)});
+  pane(30,450,445,600,'TÍTULOS CONQUISTADOS');const count=c.titles.length,ac=count>8?2:1,ar=Math.max(1,Math.ceil(count/ac)),ah=count>16?42:count>8?55:64,aw=405/ac;const ay=500+Math.max(0,(530-ar*ah)/2);if(!count)txt('Nenhum título conquistado',50,530,24,muted,600,405);c.titles.forEach((v,i)=>{const x=50+(i%ac)*aw,y=ay+Math.floor(i/ac)*ah;box(x,y,aw-6,ah-5,v.legendary?'#5a3c1b':'#38252b');txt(v.icon+' '+v.title,x+8,y+Math.min(28,ah*.48),count>8?18:22,gold,700,aw-20);if(awardPartners(v))txt('com '+awardPartners(v),x+8,y+Math.min(48,ah*.82),count>8?13:16,muted,500,aw-20)});
   pane(495,450,445,600,'CATEGORIAS DE DESTAQUE');c.most.forEach((v,i)=>{const y=500+i*104;box(510,y,415,90,'#38252b');txt(v.row.position+'º',522,y+38,30,gold,800);txt(v.q.title,585,y+34,22,ink,700,325);txt(number(v.row.score)+' pontos',585,y+65,20,muted,700,325)});
   pane(960,450,930,600,'XINGAMENTOS RECEBIDOS');const {max,values}=profileLabelData(c,r);txt('Total: '+number(Results.sum(values.map(x=>x.value)))+' pontos',1600,483,21,muted,700,265);values.forEach((v,i)=>{const y=533+i*48;txt(v.label,980,y,22,ink,600,250);box(1250,y-20,540,21,'#49303a');if(v.value>0)box(1250,y-20,540*v.value/max,21,i===0?'#f4637a':'#b94258');txt(number(v.value),1810,y,23,ink,800,60)});txt('Mesma escala para todos os integrantes.',980,1032,18,muted);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Falha ao exportar PNG')),'image/png'));const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='Big-Day-2026-'+c.id+'.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
@@ -219,14 +224,18 @@ window.Presentation=(function presentationModule(){
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const bands=['S','A','B','C','D','F'];
  function coloredAvatar(id){return '<div class="bd-color-person" style="--person:'+color(id)+'">'+avatar(id)+'</div>'}
+ function pieSlice(angle,ratio,attrs){
+  const end=angle+ratio*Math.PI*2,mid=(angle+end)/2;
+  const pt=a=>[100+92*Math.cos(a),100+92*Math.sin(a)].join(' ');
+  const shape=ratio>=.999999?'<circle cx="100" cy="100" r="92"'+attrs+'/>':'<path d="M100 100 L'+pt(angle)+' A92 92 0 '+(ratio>.5?1:0)+' 1 '+pt(end)+' Z"'+attrs+'/>';
+  return shape+(ratio>=.065?'<text class="bd-pie-label" x="'+(ratio>=.999999?100:100+64*Math.cos(mid))+'" y="'+(ratio>=.999999?100:100+64*Math.sin(mid))+'">'+pct(ratio)+'</text>':'');
+ }
  function pie(rows,key,label,unit){
   const total=Results.sum(rows.map(x=>Math.max(0,x[key]||0)));let angle=-Math.PI/2;
-  const pt=a=>[100+92*Math.cos(a),100+92*Math.sin(a)].join(' ');
-  const paths=[...rows].sort((a,b)=>Results.ids().indexOf(a.id)-Results.ids().indexOf(b.id)).filter(x=>x[key]>0).map(x=>{const ratio=x[key]/total,end=angle+ratio*Math.PI*2,mid=(angle+end)/2;
+  const paths=[...rows].sort((a,b)=>Results.ids().indexOf(a.id)-Results.ids().indexOf(b.id)).filter(x=>x[key]>0).map(x=>{const ratio=x[key]/total;
    const tip=name(x.id)+' · '+number(x[key])+' '+unit+' · '+pct(ratio);
    const attrs=' fill="'+color(x.id)+'" tabindex="0" aria-label="'+tip+'" data-tip="'+tip+'" data-id="'+E(x.id)+'" data-value="'+x[key]+'" data-ratio="'+ratio+'" data-unit="'+unit+'"';
-   const shape=ratio>=.999999?'<circle cx="100" cy="100" r="92"'+attrs+'/>':'<path d="M100 100 L'+pt(angle)+' A92 92 0 '+(ratio>.5?1:0)+' 1 '+pt(end)+' Z"'+attrs+'/>';
-   angle=end;return shape+(ratio>=.065?'<text class="bd-pie-label" x="'+(ratio>=.999999?100:100+64*Math.cos(mid))+'" y="'+(ratio>=.999999?100:100+64*Math.sin(mid))+'">'+pct(ratio)+'</text>':'');
+   const shape=pieSlice(angle,ratio,attrs);angle+=ratio*Math.PI*2;return shape;
   }).join('');
   return '<section class="bd-pie"><h2>'+label+'</h2><svg viewBox="0 0 200 200" role="group" aria-label="'+label+'">'+(paths||'<circle cx="100" cy="100" r="92" fill="#ffffff12"/>')+'</svg><div class="bd-pie-total">'+number(total)+' '+unit+'</div><div class="bd-pie-tip" role="status"></div></section>';
  }
@@ -331,11 +340,26 @@ window.Presentation=(function presentationModule(){
   for(let i=0;i<next.childNodes.length;i++){if(old.childNodes[i])reconcile(old.childNodes[i],next.childNodes[i]);else old.append(next.childNodes[i].cloneNode(true))}
   while(old.childNodes.length>next.childNodes.length)old.lastChild.remove();
  }
- function titleEntrance(stage){
-  if(reduced())return 0;const h=stage.querySelector('.bd-slide>h1'),host=stage.querySelector('.bd-content');if(!h||!host)return 0;
-  const rect=h.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(h);const textWidth=range.getBoundingClientRect().width,dy=stage.getBoundingClientRect().height/2-(rect.top+rect.height/2),scale=Math.min(2.7,Math.max(1,stage.clientWidth*.89/Math.max(1,textWidth)));
-  h.animate([{transform:'translateY('+dy+'px) scale('+scale+')',opacity:0},{transform:'translateY('+dy+'px) scale('+scale+')',opacity:1,offset:.18},{transform:'translateY('+dy+'px) scale('+scale+')',offset:.42},{transform:'none',opacity:1}],{duration:1250,easing:'cubic-bezier(.25,.7,.25,1)'});
-  host.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:1250});return 1250;
+ function titleEntrance(stage,wait=0){
+  if(reduced())return 0;
+  const profile=stage.classList.contains('act-card'),h=stage.querySelector(profile?'.pf-header>.bd-person b':'.bd-slide>h1'),host=stage.querySelector('.bd-content');if(!h||!host)return 0;
+  const rect=h.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(h);
+  const textRect=range.getBoundingClientRect(),bounds=stage.getBoundingClientRect(),dy=bounds.top+bounds.height/2-(rect.top+rect.height/2),dx=bounds.left+bounds.width/2-(rect.left+rect.width/2);
+  const scale=Math.min(2.7,Math.max(1,stage.clientWidth*.88/Math.max(1,textRect.width)),Math.max(1,bounds.height*.36/Math.max(1,textRect.height)));
+  const center='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+  h.animate([{transform:center,opacity:0},{transform:center,opacity:1,offset:.18},{transform:center,offset:.42},{transform:'none',opacity:1}],{delay:wait,duration:1250,easing:'cubic-bezier(.25,.7,.25,1)',fill:'backwards'});
+  const reveal=profile?stage.querySelectorAll('.pf-body,.pf-page,.pf-header>.bd-person img'): [host];
+  for(const el of reveal)el.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{delay:wait,duration:1250,fill:'backwards'});
+  return wait+1250;
+ }
+ function finaleSection(s){return s?.type==='award'?(s.a.legendary?'legendary':'secret'):s?.type==='card'?'profiles':null}
+ function sectionEntrance(stage,section){
+  if(reduced())return 0;
+  const [icon,title,subtitle]=({secret:['✦','SECRET AWARDS','Os prêmios secretos da call'],legendary:['♛','TÍTULOS LENDÁRIOS','As grandes conquistas de 2026'],profiles:['◉','PERFIS','A ficha de cada integrante']})[section];
+  const cover=document.createElement('div');cover.className='bd-section-cover section-'+section;cover.setAttribute('aria-hidden','true');
+  cover.innerHTML='<span>'+icon+'</span><small>THE BIG DAY / 2026</small><strong>'+title+'</strong><p>'+subtitle+'</p>';stage.append(cover);
+  const anim=cover.animate([{opacity:1},{opacity:1,offset:.56},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'both'});
+  anim.finished.then(()=>cover.remove(),()=>cover.remove());return 820;
  }
 
  function start(root,r,awards,onExit,demo){
@@ -343,10 +367,10 @@ window.Presentation=(function presentationModule(){
  for(const slide of slides)if(slide.type==='normal'&&!slide.q.private)slide.max=podiumGroups(slide.rows||normalRows(r,slide.q)).length+1;
  let index=0,step=0,nav=false,locked=false,lastIndex=-1,lastStep=0,dynamic=null,timer=0;const previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
  function render(){const s=slides[index],fresh=lastIndex!==index,forward=!fresh&&step===lastStep+1;let html='';if(s.type==='intro')html='<div class="bd-opening bd-intro"><div class="bd-year">2026</div><h1>THE<br>BIG DAY</h1><div class="bd-intro-band"><div class="bd-intro-track">'+[false,true].map(copy=>'<div class="bd-intro-set"'+(copy?' aria-hidden="true"':'')+'>'+PARTICIPANTS.map(p=>'<img src="'+E(p.photo)+'" alt="'+(copy?'':E(p.name))+'" draggable="false">').join('')+'</div>').join('')+'</div></div></div>';else if(s.type==='end')html='<div class="bd-opening"><h1>THE BIG DAY<br>2026</h1><p>Obrigado por fazer parte desta história.</p><div class="bd-nominees">'+PARTICIPANTS.map(p=>avatar(p.id)).join('')+'</div><p>ATÉ A PRÓXIMA · MEGA FORMS</p></div>';else if(s.type==='normal'&&s.q.private)html='<div class="bd-empty">Categoria reservada — disponível apenas ao administrador.</div>';else if(s.type==='tierResult')html=details(s.rows,'tier',r.powerUsage[s.q.id]);else if(s.type==='normal'||s.type==='tier'||['investment','labels'].includes(s.q?.mode))html='';else if(s.type==='special')html=special(r,s.q,step);else if(s.type==='award')html=award(s.a,step);else html=card(s.c,step,r);
- const markup='<div class="bd-stage act-'+s.type+'"><div class="bd-glow"></div><header><span>THE BIG DAY / 2026</span><span>'+ (demo?'SIMULAÇÃO · ':'')+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></header><main class="bd-slide">'+(['intro','end','card'].includes(s.type)?'':'<div class="bd-kicker">'+({normal:'CATEGORIA',tier:'TIER LIST',tierResult:'TIER LIST · RESULTADOS',special:'ESPECIAL',award:s.a?.legendary?'TÍTULOS LENDÁRIOS':'SECRET AWARDS',card:'FICHA INDIVIDUAL'})[s.type]+'</div><h1>'+E(s.title)+'</h1>')+'<div class="bd-content">'+html+'</div></main><footer><div class="bd-progress"><i style="width:'+100*(index+(step/(s.max+1)))/slides.length+'%"></i></div><div class="bd-controls"><button data-c="back">←</button><button data-c="next">Revelar →</button><button data-c="all">'+(s.type==='card'?'Ficha completa':'Tudo')+'</button>'+(s.type==='card'&&step===10?'<button data-c="download">Salvar ficha PNG</button>':'')+'<button data-c="prevcat">Categoria −</button><button data-c="nextcat">Categoria +</button><button data-c="nav">Navegar</button><button data-c="full">Tela cheia</button><button data-c="restart">Reiniciar</button><button data-c="exit">Sair</button></div></footer>'+(nav?'<div class="bd-nav"><label>Ir para categoria <select id="bd-jump">'+slides.map((s,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+(i+1)+' · '+E(s.title)+'</option>').join('')+'</select></label></div>':'')+'</div>';
+ const markup='<div class="bd-stage act-'+s.type+(s.a?.legendary?' act-legendary':'')+'"><div class="bd-glow"></div><header><span>THE BIG DAY / 2026</span><span>'+ (demo?'SIMULAÇÃO · ':'')+String(index+1).padStart(2,'0')+' / '+slides.length+'</span></header><main class="bd-slide">'+(['intro','end','card'].includes(s.type)?'':'<div class="bd-kicker">'+({normal:'CATEGORIA',tier:'TIER LIST',tierResult:'TIER LIST · RESULTADOS',special:'ESPECIAL',award:s.a?.legendary?'TÍTULOS LENDÁRIOS':'SECRET AWARDS',card:'FICHA INDIVIDUAL'})[s.type]+'</div><h1>'+E(s.title)+'</h1>')+'<div class="bd-content">'+html+'</div></main><footer><div class="bd-progress"><i style="width:'+100*(index+(step/(s.max+1)))/slides.length+'%"></i></div><div class="bd-controls"><button data-c="back">←</button><button data-c="next">Revelar →</button><button data-c="all">'+(s.type==='card'?'Ficha completa':'Tudo')+'</button>'+(s.type==='card'&&step===10?'<button data-c="download">Salvar ficha PNG</button>':'')+'<button data-c="prevcat">Categoria −</button><button data-c="nextcat">Categoria +</button><button data-c="nav">Navegar</button><button data-c="full">Tela cheia</button><button data-c="restart">Reiniciar</button><button data-c="exit">Sair</button></div></footer>'+(nav?'<div class="bd-nav"><label>Ir para categoria <select id="bd-jump">'+slides.map((s,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+(i+1)+' · '+E(s.title)+'</option>').join('')+'</select></label></div>':'')+'</div>';
 
  const template=document.createElement('template');template.innerHTML=markup;const nextStage=template.content.firstElementChild;let delay=0;
- if(fresh){root.replaceChildren(nextStage);const host=root.querySelector('.bd-content');dynamic=initDynamic(host,s,r);if(dynamic)for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false);if(s.type==='award'&&step===0)delay=awardEnter(host);else if(s.type==='card')delay=animateProfile(host,step,0,true);else if(['normal','tier','special'].includes(s.type)&&step===0)delay=titleEntrance(nextStage)}
+ if(fresh){root.replaceChildren(nextStage);const host=root.querySelector('.bd-content');dynamic=initDynamic(host,s,r);if(dynamic)for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false);const section=finaleSection(s),wait=section&&section!==finaleSection(slides[lastIndex])?sectionEntrance(nextStage,section):0;if(section&&step===0){delay=titleEntrance(nextStage,wait);if(s.type==='award')delay=Math.max(delay,awardEnter(host,wait+780))}else if(s.type==='card')delay=Math.max(wait,animateProfile(host,step,0,true));else if(['normal','tier','special'].includes(s.type)&&step===0)delay=titleEntrance(nextStage);else delay=wait}
  else {
   const stage=root.firstElementChild,host=stage.querySelector('.bd-content');const nextHost=nextStage.querySelector('.bd-content');
   if(dynamic){if(forward)delay=dynamicStep(host,dynamic,step,true);else if(step!==lastStep){host.replaceChildren();dynamic=initDynamic(host,s,r);for(let i=1;i<=step;i++)dynamicStep(host,dynamic,i,false)}}
@@ -388,7 +412,7 @@ window.Presentation=(function presentationModule(){
  function keys(e){if(root.querySelector('.aw-info-dialog[open]'))return;if(e.repeat||e.target.matches('input,select,textarea,button'))return;const action={' ':'next',ArrowRight:'next',ArrowLeft:'back',ArrowDown:'nextcat',ArrowUp:'prevcat',a:'all',f:'full',Escape:'exit'}[e.key];if(action){e.preventDefault();change(action)}}
  function jump(e){if(locked)return;if(e.target.id==='bd-jump'){index=+e.target.value;step=0;nav=false;render()}}
  function cleanup(){clearTimeout(timer);root.removeEventListener('pointerover',pieTip);root.removeEventListener('pointermove',pieTip);root.removeEventListener('pointerout',hideTip);root.removeEventListener('focusin',pieTip);root.removeEventListener('focusout',hideTip);root.removeEventListener('click',click);root.removeEventListener('change',jump);document.removeEventListener('keydown',keys);document.body.style.overflow=previousBodyOverflow;if(document.fullscreenElement===root)document.exitFullscreen?.()}
- function pieTip(e){const el=e.target.closest?.('[data-tip]');if(!el)return;const pie=el.closest('.bd-pie'),tip=pie.querySelector('.bd-pie-tip');tip.innerHTML='<img src="'+E(person(el.dataset.id)?.photo||'')+'" alt=""><div><strong>'+name(el.dataset.id)+'</strong><small>'+number(+el.dataset.value)+' '+E(el.dataset.unit)+' · '+pct(+el.dataset.ratio)+'</small></div>';tip.classList.add('active');if(e.type==='pointermove'){const rect=pie.getBoundingClientRect();tip.style.left=Math.min(Math.max(e.clientX-rect.left,tip.offsetWidth/2),Math.max(tip.offsetWidth/2,rect.width-tip.offsetWidth/2))+'px';tip.style.top=Math.max(tip.offsetHeight+4,e.clientY-rect.top-16)+'px'}else if(e.type==='focusin'){tip.style.left='50%';tip.style.top='45%'}} function hideTip(e){const el=e.target.closest?.('[data-tip]');if(el&&!e.relatedTarget?.closest?.('[data-tip]'))el.closest('.bd-pie').querySelector('.bd-pie-tip').classList.remove('active')}
+ function pieTip(e){const el=e.target.closest?.('[data-tip]');if(!el)return;const pie=el.closest('.bd-pie'),tip=pie.querySelector('.bd-pie-tip');tip.innerHTML=(el.dataset.label?'':'<img src="'+E(person(el.dataset.id)?.photo||'')+'" alt="">')+'<div><strong>'+(el.dataset.label?E(el.dataset.label):name(el.dataset.id))+'</strong><small>'+number(+el.dataset.value)+' '+E(el.dataset.unit)+' · '+pct(+el.dataset.ratio)+'</small></div>';tip.classList.add('active');if(e.type==='pointermove'){const rect=pie.getBoundingClientRect();tip.style.left=Math.min(Math.max(e.clientX-rect.left,tip.offsetWidth/2),Math.max(tip.offsetWidth/2,rect.width-tip.offsetWidth/2))+'px';tip.style.top=Math.max(tip.offsetHeight+4,e.clientY-rect.top-16)+'px'}else if(e.type==='focusin'){tip.style.left='50%';tip.style.top='45%'}} function hideTip(e){const el=e.target.closest?.('[data-tip]');if(el&&!e.relatedTarget?.closest?.('[data-tip]'))el.closest('.bd-pie').querySelector('.bd-pie-tip').classList.remove('active')}
  root.addEventListener('pointerover',pieTip);root.addEventListener('pointermove',pieTip);root.addEventListener('pointerout',hideTip);root.addEventListener('focusin',pieTip);root.addEventListener('focusout',hideTip);root.addEventListener('click',click);root.addEventListener('change',jump);document.addEventListener('keydown',keys);render();return cleanup
  }
  return {start,avatar,E,table,pct,number,money};

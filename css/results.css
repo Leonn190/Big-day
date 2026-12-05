@@ -451,3 +451,7 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
  .aw-flight-card .aw-members,.aw-falling .aw-members{gap:1px}
  .aw-info-body .aw-weight-pie{max-width:220px;margin:auto}
 }
+
+/* Keep the single champion's animated portrait outside the scroll container. */
+.aw-podium:not(.aw-tied) .aw-place-1 .aw-place-list{overflow:visible}
+.aw-info-dialog{box-sizing:border-box}

@@ -90,7 +90,7 @@ window.Awards=(function awardsModule(){
  const extreme=(xs,low=false)=>{if(!xs.length)return [];const best=low?Math.min(...xs.map(x=>x.score)):Math.max(...xs.map(x=>x.score));return xs.filter(x=>Math.abs(x.score-best)<1e-9)};
  const rivals=pairs.filter(p=>p.people.includes(id)&&p.rivals!==null&&p.rivals>0).map(p=>({id:p.people.find(x=>x!==id),score:p.rivals}));
  const ignored=people.filter(p=>p!==id).map(p=>{const vals=questions.filter(q=>q.type==='normal'&&valid(q,s)).map(q=>value(q,s,p)).filter(v=>v!==null);return {id:p,score:vals.length>=MIN?vals.filter(v=>v>0).length/vals.length:null}}).filter(x=>x.score!==null);
- cards[id]={id,stat,participation,most,titles:[],relationships:[extreme(related),extreme(related,true),extreme(choices('out','rawPos')),extreme(choices('in','rawPos')),extreme(choices('in','rawNeg').filter(x=>x.score>0)),extreme(choices('in','rawPos'),true),extreme(ignored,true)]};
+ cards[id]={id,stat,participation,most,titles:[],relationships:[extreme(related),extreme(related,true),extreme(choices('out','rawPos')),extreme(choices('in','rawPos')),extreme(choices('in','rawNeg').filter(x=>x.score>0)),extreme(choices('out','rawPos'),true),extreme(rivals),extreme(ignored,true)]};
  }
  const pairKeys=['similarity','similarity','friend','enemy','rivals','unrequited'],trioKeys=['clique','civilWar'];
  const awards=originalDefinitions.map(([title,icon,description],i)=>({title,icon,description,i})).filter(x=>x.i!==10&&x.i!==18).map(({title,icon,description,i})=>{

@@ -1,6 +1,6 @@
 window.Awards=(function awardsModule(){
  const {qs,ids,mean,sum,rank,value,category,comparable}=Results;
- const definitions=[
+ const originalDefinitions=[
  ['O Protagonista','✦','Mais vitórias competitivas.'],['O Figurante','◌','Menos aparições no Top 5 das perguntas normais.'],['O Vice Eterno','Ⅱ','Mais segundos lugares.'],['O Inimigo Público','⚑','Maior pontuação relativa em categorias negativas.'],['O Intocável','♛','Melhor desempenho relativo nas positivas.'],['O Dedicado','✎','Maior aproveitamento das oportunidades de resposta.'],['O NPC','◎','Mais alinhado à opinião coletiva dos demais.'],['O Estrategista','♜','Maior mudança nos resultados causada por seus poderes.'],['O Narcisista','♙','Maior benefício próprio pelo Ego.'],['O Do Contra','↯','Mais distante da opinião coletiva dos demais.'],['O Dicionário de Ofensas','▤','Maior variedade de xingamentos recebidos.'],['O Hater','⚡','Maior concentração de avaliações negativas em uma pessoa.'],['O Advogado do Diabo','⚖','Mais apoio positivo a quem teve pouco apoio dos outros.'],['O Polêmico','◐','Maior divergência nas avaliações recebidas.'],['Almas Gêmeas','♡','Maior semelhança de respostas.'],['Água e Óleo','≈','Menor semelhança de respostas.'],['Melhores Amigos','∞','Maior favorecimento positivo recíproco.'],['Inimigos Mortais','⚔','Maior avaliação negativa recíproca.'],['Os Rivais','♞','Mais disputas próximas pelas primeiras posições.'],['Amor Não Correspondido','💔','Maior diferença de favorecimento positivo entre duas pessoas, com apoio relevante de um dos lados.'],['A Panelinha','♟','Trio com maior favorecimento positivo entre seus membros.'],['Guerra Civil','⚔','Trio com maior concentração de avaliações negativas entre seus membros.']];
 
  // Pesos assinados: positivo favorece pontuação alta; negativo favorece pontuação baixa.
@@ -90,10 +90,10 @@ window.Awards=(function awardsModule(){
  const extreme=(xs,low=false)=>{if(!xs.length)return [];const best=low?Math.min(...xs.map(x=>x.score)):Math.max(...xs.map(x=>x.score));return xs.filter(x=>Math.abs(x.score-best)<1e-9)};
  const rivals=pairs.filter(p=>p.people.includes(id)&&p.rivals!==null&&p.rivals>0).map(p=>({id:p.people.find(x=>x!==id),score:p.rivals}));
  const ignored=people.filter(p=>p!==id).map(p=>{const vals=questions.filter(q=>q.type==='normal'&&valid(q,s)).map(q=>value(q,s,p)).filter(v=>v!==null);return {id:p,score:vals.length>=MIN?vals.filter(v=>v>0).length/vals.length:null}}).filter(x=>x.score!==null);
- cards[id]={id,stat,participation,most,titles:[],relationships:[extreme(related),extreme(related,true),extreme(choices('out','rawPos')),extreme(choices('in','rawPos')),extreme(choices('in','rawNeg').filter(x=>x.score>0)),extreme(choices('in','rawPos'),true),extreme(rivals),extreme(ignored,true)]};
+ cards[id]={id,stat,participation,most,titles:[],relationships:[extreme(related),extreme(related,true),extreme(choices('out','rawPos')),extreme(choices('in','rawPos')),extreme(choices('in','rawNeg').filter(x=>x.score>0)),extreme(choices('in','rawPos'),true),extreme(ignored,true)]};
  }
  const pairKeys=['similarity','similarity','friend','enemy','rivals','unrequited'],trioKeys=['clique','civilWar'];
- const awards=definitions.map(([title,icon,description],i)=>{
+ const awards=originalDefinitions.map(([title,icon,description],i)=>({title,icon,description,i})).filter(x=>x.i!==10&&x.i!==18).map(({title,icon,description,i})=>{
  const groupSize=i<14?1:i<20?2:3;
  let candidates=groupSize===1?people.filter(id=>forms.length>=MIN&&(i===1?questions.some(q=>q.type==='normal'&&rows(q).some(x=>x.eligible)):i===0||i===2?questions.some(q=>find(q,id)?.eligible):true)).map(id=>({id,score:individual[id][i]})):groupSize===2?pairs.map(p=>({id:p.id,score:p[pairKeys[i-14]]})):trios.map(t=>({id:t.id,score:t[trioKeys[i-20]]}));
  candidates=candidates.filter(x=>x.score!==null&&Number.isFinite(x.score)&&(![0,2,7,8,10,11,12,16,17,18,19,20,21].includes(i)||x.score>0));
@@ -104,8 +104,8 @@ window.Awards=(function awardsModule(){
  for(const w of winners){const members=w.id.split('|');for(const id of members){const partners=members.filter(x=>x!==id);cards[id].titles.push({...award,partners,partner:partners.length===1?partners[0]:undefined})}}
  return award;
  });
- for(const award of legendaryAwards(r,people,awards.length)){awards.push(award);for(const w of award.winners)cards[w.id].titles.push({...award,partners:[]});}
+ for(const award of legendaryAwards(r,people,originalDefinitions.length)){awards.push(award);for(const w of award.winners)cards[w.id].titles.push({...award,partners:[]});}
  return {awards,cards,pairs,trios,direct}
  }
- return {compute,definitions,legendaryDefinitions};
+ return {compute,definitions:originalDefinitions.filter((_,i)=>i!==10&&i!==18),legendaryDefinitions};
 })();

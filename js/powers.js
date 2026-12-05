@@ -1,5 +1,5 @@
 window.Rules = (() => {
- const powers={pass:{name:'Passar',icon:'↠',count:5,desc:'Pula a pergunta sem pontuar.'},expand:{name:'Expansão',icon:'⤢',count:4,desc:'7 posições ou tiers S+ (+10) e F (−10).'},boost:{name:'Potencializar',icon:'ϟ',count:3,desc:'Reforça os votos: 12, 9, 6 e 5 pontos ou tiers ±9 e ±4.'},convict:{name:'Convicto',icon:'◎',count:2,desc:'Primeiro lugar vale 14 pontos.'},ego:{name:'Ego',icon:'♛',count:1,desc:'Permite votar em si mesmo.'}};
+ const powers={pass:{name:'Passar',icon:'↠',count:6,desc:'Pula a pergunta sem pontuar.'},expand:{name:'Expansão',icon:'⤢',count:3,desc:'7 posições ou tiers S+ (+10) e F (−10).'},boost:{name:'Potencializar',icon:'⇧',count:3,desc:'Reforça os votos: 12, 9, 6 e 5 pontos ou tiers ±9 e ±4.'},convict:{name:'Convicto',icon:'◎',count:2,desc:'Primeiro lugar vale 14 pontos.'},ego:{name:'Ego',icon:'♛',count:1,desc:'Permite votar em si mesmo.'}};
  const ranks={base:[10,7,5,4],expand:[10,7,5,4,3,2,1],boost:[12,9,6,5],convict:[14,7,5,4]};
  const tiers={base:{S:7,A:3,B:0,C:-3,D:-7},boost:{S:9,A:4,B:0,C:-4,D:-9},expand:{'S+':10,S:7,A:3,B:0,C:-3,D:-7,F:-10}};
  const qs=()=>QUESTIONS.filter(q=>q.enabled!==false);

@@ -2,6 +2,21 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function participant(id) { return id in ['ramos','ferraz','vasques','guedes','paulo','ph','pg','leon','felps','batalha','joao','alleka']; }
+  match /rascunhos/{participantId} {
+   allow get: if participant(participantId);
+   allow list, delete: if false;
+   allow create, update: if participant(participantId)
+     && !exists(/databases/$(database)/documents/votos/$(participantId))
+     && request.resource.data.keys().hasOnly(['identity','state','savedAt'])
+     && request.resource.data.identity == participantId
+     && request.resource.data.state.identity == participantId
+     && request.resource.data.state.schemaVersion == 1
+     && request.resource.data.state.questionSet == 2
+     && request.resource.data.state.answers is map
+     && request.resource.data.state.finished == false
+     && request.resource.data.state.onlineSent == false
+     && request.resource.data.savedAt == request.time;
+  }
   match /votos/{participantId} {
    allow read: if true;
    allow create: if participant(participantId)
@@ -10,8 +25,8 @@ service cloud.firestore {
      && request.resource.data.identity == participantId
      && request.resource.data.schemaVersion == 1
      && request.resource.data.answers is map
-     && request.resource.data.answers.keys().hasAll(["n-p01","n-n01","n-u01","t-01","n-n02","n-p02","n-n03","n-p03","t-02","n-n04","n-p04","n-n05","s-investment","n-p05","n-n06","n-p06","n-n07","t-03","n-p07","n-n08","n-u02","t-04","n-n09","n-p08","n-n10","s-family","n-p09","n-n11","n-p10","n-n12","t-05","n-p11","n-p22","n-n25","t-06","n-n13","n-p12","n-n14","n-p13","t-08","n-n15","n-u03","n-n16","t-09","n-p14","n-n17","n-p15","t-10","n-n18","n-p16","n-n19","n-p17","t-11","n-n20","n-p18","n-n21","s-labels","n-p19","n-n22","n-u04","n-n23","t-12","n-p20","n-n24","n-p21","t-13","s-predictions"])
-     && request.resource.data.answers.size() == 67
+     && request.resource.data.answers.keys().hasAll(["n-p01","n-n01","n-u01","t-01","n-n02","n-p02","n-n03","n-p03","t-02","n-n04","n-p04","n-n05","s-investment","n-p05","n-n06","n-p06","n-n07","t-03","n-p07","n-n08","n-u02","t-04","n-n09","n-p08","n-n10","s-family","n-p09","n-n11","n-n12","t-05","n-p11","n-p22","n-n25","t-06","n-n13","n-p12","n-n14","n-p13","t-08","n-n15","n-u03","n-n16","t-09","n-p14","n-n17","n-p15","t-10","n-n18","n-p16","n-n19","n-p17","t-11","n-n20","n-p18","n-n21","s-labels","n-p19","n-n22","n-u04","n-n23","t-12","n-p20","n-n24","n-p21","t-13","s-predictions"])
+     && request.resource.data.answers.size() == 66
      && request.resource.data.submittedAt == request.time;
    allow update, delete: if false;
   }

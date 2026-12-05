@@ -27,7 +27,7 @@ window.Presentation=(function presentationModule(){
   ['Vitórias','count'],['Aparições no Top 5','count'],['Segundos lugares','count'],
   ['Desempenho negativo relativo','percent'],['Desempenho positivo relativo','percent'],
   ['Aproveitamento','percent'],['Alinhamento com o grupo','percent'],['Impacto nos resultados','index'],
-  ['Benefício próprio normalizado','index'],['Distância da opinião coletiva','percent'],
+  ['Votos em si mesmo','count'],['Distância da opinião coletiva','percent'],
   ['Xingamentos diferentes','count'],['Concentração negativa','percent'],
   ['Índice de apoio','index'],['Índice de divergência','index'],
   ['Semelhança das respostas','percent'],['Semelhança das respostas','percent'],

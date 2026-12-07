@@ -2,6 +2,32 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function participant(id) { return id in ['ramos','ferraz','vasques','guedes','paulo','ph','pg','leon','felps','batalha','joao','alleka']; }
+  // Compatível com o modelo atual de acesso por código no cliente.
+  // Para autenticação real do organizador, migrar para Firebase Auth.
+  match /config/javor {
+   function validJavor() {
+    return request.resource.data.keys().hasOnly(['participantId','status','updatedAt'])
+     && request.resource.data.keys().hasAll(['participantId','status','updatedAt'])
+     && participant(request.resource.data.participantId)
+     && request.resource.data.participantId != 'leon'
+     && request.resource.data.updatedAt == request.time;
+   }
+   function canArm() {
+    return request.resource.data.status == 'armed'
+     && !exists(/databases/$(database)/documents/votos/$(request.resource.data.participantId));
+   }
+   allow get: if true;
+   allow list, delete: if false;
+   allow create: if validJavor() && canArm();
+   allow update: if validJavor() && (
+    (resource.data.status in ['used','cancelled'] && canArm())
+    || (resource.data.status == 'armed'
+     && request.resource.data.participantId == resource.data.participantId
+     && (request.resource.data.status == 'cancelled'
+      || (request.resource.data.status == 'used'
+       && !exists(/databases/$(database)/documents/votos/$(resource.data.participantId)))))
+   );
+  }
   match /rascunhos/{participantId} {
    allow get: if participant(participantId);
    allow list, delete: if false;

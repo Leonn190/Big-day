@@ -554,3 +554,13 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
 .bd-submissions .sent .bd-person img{border-color:#5ad58c80}
 @media(max-width:800px){.bd-submissions{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.bd-submissions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bd-submissions article{padding:10px 4px}}
+
+ 
+/* Acessos pessoais e autorização de uso único. */
+.bd-admin .bd-personal-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(12px,1.2vw,16px);font-variant-numeric:tabular-nums;letter-spacing:.1em;color:var(--bd-gold);padding:5px 8px;margin-top:4px;background:#16090d;border-color:#75414b;max-width:100%;white-space:nowrap}
+.bd-javor-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.bd-javor-heading h2{margin:0}
+.bd-javor-status{padding:6px 10px;border-radius:8px;background:#ffffff09;color:#d3b9be;border:1px solid #ffffff20;font-size:.85em;font-weight:700}
+.bd-javor-status.is-armed{color:var(--bd-gold);border-color:var(--bd-gold);background:#e8b85b14}
+.bd-javor select{min-width:min(100%,230px)}
+.bd-javor p[role=status]:empty{display:none}

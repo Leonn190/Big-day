@@ -1,5 +1,5 @@
 import { initializeApp, getApp, getApps } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getFirestore, collection, doc, setDoc, getDocsFromServer, getDocFromServer, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, collection, doc, setDoc, getDocsFromServer, getDocFromServer, runTransaction, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyAX0oQNOMBsO69sO9f_7Qkdt0DQ4ByM238',
@@ -52,5 +52,42 @@ export async function salvarProgresso(id,state) {
     const previous=await tx.get(ref);
     if(previous.exists()&&Date.parse(previous.data().state.updatedAt)>Date.parse(data.updatedAt))throw Error('Existe um progresso mais recente na nuvem. Entre novamente.');
     tx.set(ref,{identity:id,state:data,savedAt:serverTimestamp()});
+  });
+}
+
+ 
+// Modo Javor: um passe global, consumido atomicamente por um único dispositivo.
+const javorRef = doc(db, 'config', 'javor');
+function javorParticipant(id) { return id !== 'leon' && PARTICIPANTS.some(p => p.id === id); }
+export function observarJavor(onChange, onError) {
+  return onSnapshot(javorRef, snap => onChange(snap.exists() ? snap.data() : null), onError);
+}
+export async function ativarJavor(id) {
+  if (!javorParticipant(id)) throw Error('Escolha um participante válido.');
+  await runTransaction(db, async tx => {
+    const [current, vote] = await Promise.all([tx.get(javorRef), tx.get(doc(votos,id))]);
+    if (current.exists() && current.data().status === 'armed') throw Error('Já existe uma autorização ativa. Cancele-a primeiro.');
+    if (vote.exists()) throw Error('Este participante já enviou as respostas.');
+    tx.set(javorRef, {participantId:id,status:'armed',updatedAt:serverTimestamp()});
+  });
+}
+export async function cancelarJavor() {
+  await runTransaction(db, async tx => {
+    const current = await tx.get(javorRef);
+    if (current.exists() && current.data().status === 'armed') {
+      tx.update(javorRef, {status:'cancelled',updatedAt:serverTimestamp()});
+    }
+  });
+}
+export async function consumirJavor() {
+  return runTransaction(db, async tx => {
+    const current = await tx.get(javorRef);
+    if (!current.exists() || current.data().status !== 'armed') return null;
+    const id = current.data().participantId;
+    if (!javorParticipant(id)) return null;
+    const vote = await tx.get(doc(votos,id));
+    if (vote.exists()) return null;
+    tx.update(javorRef, {status:'used',updatedAt:serverTimestamp()});
+    return id;
   });
 }

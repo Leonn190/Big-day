@@ -27,9 +27,12 @@ export async function enviarVotos(participanteId, estado) {
     schemaVersion: estado.schemaVersion ?? 1,
     answers: Object.fromEntries(Object.entries(estado.answers).map(([id,a])=>[id,a.power==='pass'?{power:'pass'}:a.abstain?{abstain:true}:a]))
   }));
-  await setDoc(doc(votos, participanteId), {
-    ...dados,
-    submittedAt: serverTimestamp()
+  // Envio final imutável no fluxo normal, inclusive entre dispositivos.
+  const ref=doc(votos,participanteId);
+  await runTransaction(db,async tx=>{
+    const previous=await tx.get(ref);
+    if(previous.exists()) throw Object.assign(Error('Respostas já enviadas. Entre novamente.'),{code:'draft-finalized'});
+    tx.set(ref,{...dados,submittedAt:serverTimestamp()});
   });
 }
 
@@ -44,13 +47,15 @@ export async function recuperarProgresso(id) {
   const draft=await getDocFromServer(doc(db,'rascunhos',id));
   return draft.exists()?draft.data().state:null;
 }
-export async function salvarProgresso(id,state) {
+export async function salvarProgresso(id,state,expectedVersion) {
   if(state.identity!==id||state.onlineSent||!Object.keys(Rules.powers).every(k=>Rules.left(state,k)>=0))throw Error('Progresso inválido.');
   const data=JSON.parse(JSON.stringify({...state,finished:false,onlineSent:false}));
   const ref=doc(db,'rascunhos',id);
   await runTransaction(db,async tx=>{
-    const previous=await tx.get(ref);
-    if(previous.exists()&&Date.parse(previous.data().state.updatedAt)>Date.parse(data.updatedAt))throw Error('Existe um progresso mais recente na nuvem. Entre novamente.');
+    const [previous,official]=await Promise.all([tx.get(ref),tx.get(doc(votos,id))]);
+    if(official.exists()) throw Object.assign(Error('Respostas já enviadas. Entre novamente.'),{code:'draft-finalized'});
+    const version=previous.exists()?(previous.data().state?.updatedAt??null):null;
+    if((expectedVersion!==undefined&&version!==expectedVersion)||(version&&Date.parse(version)>Date.parse(data.updatedAt)))throw Object.assign(Error('Existe outro progresso na nuvem. Entre novamente.'),{code:'draft-conflict'});
     tx.set(ref,{identity:id,state:data,savedAt:serverTimestamp()});
   });
 }
@@ -90,4 +95,12 @@ export async function consumirJavor() {
     tx.update(javorRef, {status:'used',updatedAt:serverTimestamp()});
     return id;
   });
+}
+
+// Acompanhamento ao vivo; os rascunhos nunca são usados na apuração.
+export function observarProgresso(onChange,onError){
+  return onSnapshot(collection(db,'rascunhos'),{includeMetadataChanges:true},snap=>onChange(snap.docs.map(d=>({...d.data(),id:d.id})),snap.metadata.fromCache),onError);
+}
+export function observarVotos(onChange,onError){
+  return onSnapshot(votos,{includeMetadataChanges:true},snap=>onChange(snap.docs.map(d=>({...d.data(),id:d.id})),snap.metadata.fromCache),onError);
 }

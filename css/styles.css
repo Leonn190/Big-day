@@ -341,3 +341,15 @@ body:has(.form-view) .atmosphere,body:has(.choose-screen) .atmosphere,body:has(.
 .question-map{gap:9px}@media(max-width:700px){.question-map{gap:5px}}
 
 @media(max-width:760px){.left-footer{justify-content:center;gap:8px}.left-footer .power-icons{gap:clamp(3px,1vw,7px)}.left-footer .power-square{width:clamp(30px,9.5vw,48px);height:clamp(30px,9.5vw,48px);font-size:clamp(18px,5.5vw,26px)}.left-footer .power-square small{font-size:9px}.selected-power-description{flex:0 1 116px;font-size:11px}}
+
+/* Estado discreto de sincronização, sem bloquear a interface. */
+.cloud-save-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:1.35;color:#c6aeb6;white-space:normal;text-align:right;max-width:220px}
+.cloud-save-status:empty{display:none}
+.cloud-save-status:not(:empty)::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:#ad8997}
+.cloud-save-status[data-status=saved]::before{background:#78c998}
+.cloud-save-status[data-status=warning]{color:#e3b47f}
+.cloud-save-status[data-status=warning]::before{background:#e3b47f}
+.cloud-save-status[data-status=saving]::before{animation:cloud-save-pulse 1s ease-in-out infinite}
+@keyframes cloud-save-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.cloud-save-status[data-status=saving]::before{animation:none}}
+@media(max-width:760px){.cloud-save-status{font-size:10px;max-width:160px}.topbar-clean .hero-actions{flex-wrap:wrap;justify-content:flex-end}}

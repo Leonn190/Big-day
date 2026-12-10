@@ -356,3 +356,30 @@ body:has(.form-view) .atmosphere,body:has(.choose-screen) .atmosphere,body:has(.
 
 .deep-review{max-width:900px;margin:auto}.deep-review-warning{padding:14px 16px;margin:0;border:1px solid #ad784d66;border-radius:12px;background:#4a2a2238;color:#f3cfb4;text-align:center;line-height:1.45}.deep-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.deep-review-card{min-width:0;display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #663343;border-radius:16px;background:#2b131c}.deep-review-card h3{margin:0;color:#f4c4d1}.deep-review-card label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#dfb6c2}.deep-review-card select{width:100%;min-width:0;max-width:100%;padding:12px 10px;background:#190b10;color:#fff;border:1px solid #794458;border-radius:9px;font:inherit;text-overflow:ellipsis}.deep-review-card .mini-person{justify-content:center}
 @media(max-width:760px){.left-footer{flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;max-width:100%}.left-footer .power-icons{flex:none;justify-content:center;align-self:center}.selected-power-description{flex:none;max-width:100%;width:100%;text-align:center;line-height:1.3;min-height:0}.deep-review-grid{grid-template-columns:1fr}.deep-review-card{padding:14px}.deep-review-warning{font-size:13px}}
+
+/* Searchable question map */
+.map-search-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:auto;min-height:34px;padding:6px 12px;border:1px solid #754053;border-radius:9px;background:#321722;color:#f5dce4;font-size:12px;font-weight:700;transition:background .15s,border-color .15s}
+.map-search-toggle:hover{background:#4d2030;border-color:#f8879b}
+.review-minimal .map-legend{margin:20px 0 12px}
+#modal:has(.question-search){width:min(620px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:20px;border:1px solid #713749;border-radius:20px;background:linear-gradient(150deg,#29131c,#150a0f);color:var(--text);box-shadow:0 25px 90px #000b;overflow:auto}
+#modal:has(.question-search)::backdrop{background:#080306b8;backdrop-filter:blur(4px)}
+.question-search{text-align:left}
+.question-search-head h2{margin:0;font-size:24px}
+.question-search-head p{margin:7px 0 16px;color:#bda4ad;font-size:13px}
+.question-search-field{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #754053;border-radius:12px;background:#13090e;color:#e4a5b6}
+.question-search-field:focus-within{border-color:#ff8099}
+.question-search-field input{width:100%;min-width:0;min-height:44px;border:0;outline:none!important;background:transparent;color:var(--text);font-size:16px}
+.question-search-field input::placeholder{color:#b69da6}
+.question-search-count{margin:14px 0 8px;color:#c7aab4;font-size:12px}
+.question-search-list{display:grid;gap:6px;align-content:start;max-height:min(46dvh,440px);overflow:auto;overscroll-behavior:contain;padding:2px 5px 3px 2px;scrollbar-color:#754053 #190c12}
+.question-search-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px;border:1px solid #603242;border-radius:10px;background:#28131c;color:var(--text);text-align:left}
+.question-search-row:hover,.question-search-row.is-current{border-color:#f8879b;background:#3a1826}
+.question-search-number{display:grid;place-items:center;flex:0 0 35px;height:35px;background:#4b2232;border-radius:8px;color:#f7c5d3;font-size:14px;font-weight:800}
+.question-search-copy{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.question-search-copy strong{font-size:14px;line-height:1.3}
+.question-search-copy small{font-size:11px;color:#bda4ad}
+.question-search-row .legend-dot{flex:0 0 9px}
+.question-search-chevron{color:#d9a1b1;font-size:22px;line-height:1}
+.question-search-empty{margin:20px 0;text-align:center;color:#c7aab4}
+#modal:has(.question-search)>form{margin:16px 0 0;display:flex;justify-content:flex-end}
+@media(max-width:760px){.map-panel .map-legend,.review-minimal .map-legend{gap:8px;font-size:11px}.map-panel .map-legend>span,.review-minimal .map-legend>span{gap:4px}.map-search-toggle{gap:4px;padding:6px 8px;min-height:32px;font-size:11px}.map-search-toggle svg{width:15px;height:15px}#modal:has(.question-search){padding:15px;border-radius:16px}.question-search-head h2{font-size:21px}.question-search-row{gap:9px}.question-search-copy strong{font-size:13px}.question-search-list{max-height:min(44dvh,420px)}}

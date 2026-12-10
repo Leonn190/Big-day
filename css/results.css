@@ -578,3 +578,5 @@ body{margin:0;background:#090507;color:#fff;font-family:Inter,system-ui,sans-ser
 @media(max-width:480px){.bd-progress-info{gap:4px}.bd-progress-count strong{font-size:12px}.bd-progress-count{font-size:10px}}
 
 .bd-deep-review{width:min(960px,100%);margin:auto;display:flex;flex-direction:column;gap:12px;min-height:0}.bd-deep-review-head{display:flex;align-items:center;justify-content:center;gap:18px;text-align:left}.bd-deep-review-head h2{margin:0;font-size:clamp(18px,2.5vw,34px)}.bd-deep-review-scroll{overflow:auto;max-height:50vh;padding:4px 10px}.bd-deep-review-scroll .bd-table{width:100%;font-size:clamp(11px,1.4vw,18px)}.bd-deep-review-scroll .bd-person img{width:clamp(28px,4vw,54px);height:clamp(28px,4vw,54px)}.bd-deep-review-scroll .bd-person{display:inline-flex;align-items:center;gap:8px}.bd-deep-review-scroll .bd-table td{padding:5px 10px}.bd-deep-review-scroll .bd-note{text-align:center}
+
+.bd-admin .bd-reopen{font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:6px 8px;max-width:100%;border-color:#b9794c;color:#ffd1a1;background:#302018}.bd-admin .bd-reopen:disabled{opacity:.55}

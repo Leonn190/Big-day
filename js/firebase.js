@@ -30,8 +30,9 @@ export async function enviarVotos(participanteId, estado) {
   // Envio final imutável no fluxo normal, inclusive entre dispositivos.
   const ref=doc(votos,participanteId);
   await runTransaction(db,async tx=>{
-    const previous=await tx.get(ref);
+    const [previous,draft]=await Promise.all([tx.get(ref),tx.get(doc(db,'rascunhos',participanteId))]);
     if(previous.exists()) throw Object.assign(Error('Respostas já enviadas. Entre novamente.'),{code:'draft-finalized'});
+    if((draft.data()?.state?.reopenToken??null)!==(estado.reopenToken??null))throw Object.assign(Error('O formulário foi reaberto. Entre novamente para recuperar as respostas.'),{code:'draft-conflict'});
     tx.set(ref,{...dados,submittedAt:serverTimestamp()});
   });
 }
@@ -41,6 +42,22 @@ export async function consultarVotos() {
   return snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
 }
 
+// Reabertura atômica: o voto sai da apuração e volta a ser um rascunho.
+export async function reabrirFormulario(id) {
+  if(!PARTICIPANTS.some(p=>p.id===id))throw Error('Participante inválido.');
+  const voteRef=doc(votos,id),draftRef=doc(db,'rascunhos',id);
+  const reopenToken=crypto.randomUUID();
+  await runTransaction(db,async tx=>{
+    const vote=await tx.get(voteRef);
+    if(!vote.exists())throw Error('Este formulário já está aberto.');
+    const v=vote.data();
+    if(v.identity!==id||!v.answers||typeof v.answers!=='object')throw Error('Respostas inválidas; reabertura cancelada.');
+    const now=new Date().toISOString();
+    const state={...Store.fresh(id),schemaVersion:v.schemaVersion??1,answers:v.answers,review:true,updatedAt:now,reopenToken};
+    tx.set(draftRef,{identity:id,state,savedAt:serverTimestamp(),reopenedAt:serverTimestamp()});
+    tx.delete(voteRef);
+  });
+}
 export async function recuperarProgresso(id) {
   const official=await getDocFromServer(doc(votos,id));
   if(official.exists()){const v=official.data();return {...v,questionSet:2,index:0,finished:true,onlineSent:true,review:false,updatedAt:v.submittedAt?.toDate().toISOString()};}
@@ -54,6 +71,7 @@ export async function salvarProgresso(id,state,expectedVersion) {
   await runTransaction(db,async tx=>{
     const [previous,official]=await Promise.all([tx.get(ref),tx.get(doc(votos,id))]);
     if(official.exists()) throw Object.assign(Error('Respostas já enviadas. Entre novamente.'),{code:'draft-finalized'});
+    if((previous.data()?.state?.reopenToken??null)!==(state.reopenToken??null))throw Object.assign(Error('O formulário foi reaberto. Entre novamente.'),{code:'draft-conflict'});
     const version=previous.exists()?(previous.data().state?.updatedAt??null):null;
     if((expectedVersion!==undefined&&version!==expectedVersion)||(version&&Date.parse(version)>Date.parse(data.updatedAt)))throw Object.assign(Error('Existe outro progresso na nuvem. Entre novamente.'),{code:'draft-conflict'});
     tx.set(ref,{identity:id,state:data,savedAt:serverTimestamp()});

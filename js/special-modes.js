@@ -5,6 +5,8 @@ window.Special=(()=>{
   company:['CEO','Diretor financeiro','Diretor criativo','Diretor de RH','Advogado da empresa','Estagiário'],
   labels:['Gado','Vacilão','Inimigo das mulheres','Inimigo do humor','Burro','Feio','Ruim nos jogos','Pau pequeno','Tapado','Inconfiável']
  };
+ const familyGroup=role=>role.replace(/ [12]$/,'');
+ function familyPlacementValid(placements){const counts=new Map(),groups=new Map();for(const [role,id] of Object.entries(placements||{})){if(!id)continue;if(!roles.family.includes(role))return false;const group=familyGroup(role);const n=(counts.get(id)||0)+1;counts.set(id,n);if(n>2)return false;const used=groups.get(id)||new Set();if(used.has(group))return false;used.add(group);groups.set(id,used)}return true}
  const traits=['Inteligência','Beleza','Cabelo','Humor','Personalidade','Estilo','Criatividade','Lábia','Força física','Gosto musical'];
  const shuffle=arr=>{arr=[...arr];for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr};
  const ids=s=>Rules.people(s).map(p=>p.id);
@@ -41,7 +43,7 @@ window.Special=(()=>{
   }
   const entries=Object.entries(a.roles||{}).filter(([,id])=>id),vals=entries.map(([,id])=>id);
   if(!entries.every(([role,id])=>roles[q.mode].includes(role)&&eligible.includes(id)))return false;
-  return vals.length===roles[q.mode].length&&new Set(vals).size===vals.length;
+  return vals.length===roles[q.mode].length&&(q.mode==='family'?familyPlacementValid(a.roles):new Set(vals).size===vals.length);
  }
- return {roles,traits,shuffle,init,drawPerfect,reroll,valid,normalizeFamily,reviewQuestions,emptyReview};
+ return {roles,traits,familyGroup,familyPlacementValid,shuffle,init,drawPerfect,reroll,valid,normalizeFamily,reviewQuestions,emptyReview};
 })();
